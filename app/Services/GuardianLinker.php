@@ -8,6 +8,7 @@ use App\Models\StudentGuardian;
 use App\Models\User;
 use App\Support\Audit;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class GuardianLinker
@@ -41,10 +42,10 @@ class GuardianLinker
 
             if ($exceeds) {
                 if (! $actorMayExceed) {
-                    throw ValidationException::withMessages(['guardian_id' => "This student already has the maximum of {$limit} active guardians. Deactivate one first, or ask someone with permission to approve an exception."]);
+                    throw ValidationException::withMessages(['guardian_id' => "This student already has the maximum of {$limit} active ".Str::plural('guardian', $limit).'. Deactivate one first, or ask someone with permission to approve an exception.']);
                 }
                 if ($exceptionReason === '') {
-                    throw ValidationException::withMessages(['exception_reason' => "This student already has {$limit} active guardians. Enter a reason to record an exception."]);
+                    throw ValidationException::withMessages(['exception_reason' => "This student already has {$limit} active ".Str::plural('guardian', $limit).'. Enter a reason to record an exception.']);
                 }
             }
 

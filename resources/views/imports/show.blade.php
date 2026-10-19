@@ -13,7 +13,8 @@
 </div>
 @if($batch->status === 'previewed')
   @if($batch->valid_rows > 0)
-    <x-alert type="info">Nothing has been saved yet. {{ $batch->valid_rows }} valid {{ \Illuminate\Support\Str::plural('row', $batch->valid_rows) }} will be added@if($batch->invalid_rows); {{ $batch->invalid_rows }} will be skipped (see below). Fix them in your file and import again if needed@endif.</x-alert>
+    <x-alert type="info">Nothing has been saved yet. {{ $batch->valid_rows }} valid {{ \Illuminate\Support\Str::plural('row', $batch->valid_rows) }} will be added.
+      @if($batch->invalid_rows) {{ $batch->invalid_rows }} will be skipped (see below). Fix them in your file and import again if needed. @endif</x-alert>
   @else
     <x-alert type="bad">No rows can be imported. Fix the problems below in your file and upload it again.</x-alert>
   @endif

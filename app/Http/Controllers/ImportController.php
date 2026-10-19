@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ImportBatch;
 use App\Services\StudentImporter;
 use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ImportController extends Controller
 {
@@ -71,7 +71,7 @@ class ImportController extends Controller
         abort_if($batch->valid_rows === 0, 422, 'There are no valid rows to import.');
         $importer->commit($batch, $school, $request->user());
 
-        return redirect()->route('imports.show', $batch->id)->with('status', "{$batch->imported_rows} students were imported.");
+        return redirect()->route('imports.show', $batch->id)->with('status', $batch->imported_rows.' '.Str::plural('student', $batch->imported_rows).' imported.');
     }
 
     public function cancel(int $id)

@@ -1,58 +1,56 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# School Manager — multi-school management platform (Phase 1)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel 13 application for Nigerian schools. One installation serves many schools; each school has its own
+branding, academic structure, users, students, guardians, staff and settings, isolated from every other school.
+The first pilot school is *data*, not code — nothing school-specific is hard-coded.
 
-## About Laravel
+**Phase 1 includes:** schools & branding, users/memberships/roles & permissions, academic sessions/terms/classes/arms,
+students (profiles, enrolment history, transfer, promotion, status), guardians (many-to-many, configurable limit with audited
+exceptions), staff (employment history, qualifications, private documents, class/subject assignments), custom profile fields,
+CSV student import with preview and row-level error report, search/filter/pagination, CSV exports, basic reports, audit log.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Not in Phase 1:** online admissions, attendance, exams/results, fees, payroll, leave, timetable, parent portal, mobile apps, billing.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Requirements
+- PHP **8.3+** (developed on 8.4) with extensions: `pdo_mysql` (or `pdo_sqlite` for dev), `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `fileinfo`, `bcmath`.
+- Composer 2. MySQL 8 / MariaDB 10.6+ for production (SQLite is fine for development and tests).
+- **No Node build step.** CSS/JS are plain files in `public/assets`. No queue worker or cron is required (`QUEUE_CONNECTION=sync`, file sessions/cache).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Local setup
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env && php artisan key:generate
+touch database/database.sqlite        # default dev database
+php artisan migrate
+php artisan platform:create-admin you@example.com "Your Name"     # prompts for a password
+php artisan serve                      # http://localhost:8000
 ```
+Optional demo data (refuses to run in production, safe to re-run):
+`php artisan migrate:fresh --seed --seeder=DemoSeeder` → school at `/schools/pilot-school`,
+logins `admin@pilot.example.test` / `platform@example.test`, password `Password12345` (**demo only**).
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Using MySQL locally: create an empty database, then set `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` in `.env`.
 
-## Contributing
+## How it works
+- URLs: `/schools/{slug}/…` for each school; `/platform/schools` for platform administrators (create/suspend schools only — they do **not** see school data).
+- A user is one identity with a *membership* per school; roles/permissions belong to the membership. Deactivating a membership removes access to that school only.
+- Employment status (staff) is separate from account status and membership status.
+- Tenant isolation is layered: route middleware resolves the school and requires an active membership (404 for non-members); every query goes through the school relationship; permissions are checked per route with Laravel Gates; MySQL/SQLite **composite foreign keys** `(school_id, id)` make cross-school references impossible at the database level; a global scope adds defence in depth; tests attack each layer.
+- Private files (staff documents, custom-field files, import uploads, logos) live in `storage/app/private` and are only served by authorised controllers. The framework's file-serving route is disabled.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Tests and checks
+```bash
+php artisan test                 # 48 tests, in-memory SQLite
+composer audit                   # dependency advisories
+vendor/bin/pint --test           # code style
+```
+See `docs/VERIFICATION.md` for what was and was not verified.
 
-## Code of Conduct
+## Production / shared hosting
+See `docs/DEPLOYMENT.md` (hosting checklist, environment, email, backups) and `docs/USER_GUIDE.md` (staff handover guide).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Layout
+`app/Services` — domain logic (guardian linking, enrolment/promotion, registration, import, custom fields) ·
+`app/Http/Controllers` — thin controllers · `app/Http/Middleware/ResolveSchool.php` — tenant resolution ·
+`config/permissions.php` — permission catalogue and default role templates · `database/migrations` — schema with composite FKs ·
+`resources/views` + `public/assets` — Blade UI and design system.

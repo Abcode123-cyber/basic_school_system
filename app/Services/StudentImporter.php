@@ -16,6 +16,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -53,6 +54,7 @@ class StudentImporter
             if ($headers === null) {
                 $cells[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $cells[0]);
                 $headers = array_map(fn ($h) => str_replace([' ', '-'], '_', strtolower(trim((string) $h))), $cells);
+
                 continue;
             }
             $assoc = [];
@@ -280,7 +282,7 @@ class StudentImporter
             $batch->forceFill(['status' => 'completed', 'imported_rows' => $imported, 'invalid_rows' => count($failed), 'completed_at' => now()])->save();
         });
         Storage::disk('local')->delete($batch->stored_path);
-        Audit::log('import.completed', $batch, "Imported {$imported} students from {$batch->original_name}", ['imported' => $imported, 'rejected' => count($failed)], $school, $actor->id);
+        Audit::log('import.completed', $batch, "Imported {$imported} ".Str::plural('student', $imported)." from {$batch->original_name}", ['imported' => $imported, 'rejected' => count($failed)], $school, $actor->id);
 
         return $batch;
     }
