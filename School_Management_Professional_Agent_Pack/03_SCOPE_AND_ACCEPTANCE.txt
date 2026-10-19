@@ -1,0 +1,31 @@
+PHASE 1 PRODUCT SCOPE AND ACCEPTANCE CRITERIA
+
+Implement:
+1. Multi-school setup, branding and settings.
+2. Authentication, users, school memberships, roles and permissions.
+3. Academic sessions, terms, classes and arms.
+4. Student profiles, school-specific admission numbers, enrolments, class/arm changes, promotion and transfers with history.
+5. School-owned parent/guardian directory and student-guardian links.
+6. Authorized staff can add a guardian on behalf of a student.
+7. Configurable active guardian limit per school: default four; configurable or unlimited. Exceptions require permission, reason and audit event. Count active links only and handle concurrent additions safely.
+8. Staff profiles, employment history, departments, qualifications/documents and basic class/subject assignments.
+9. Custom profile sections/fields for student and staff records.
+10. CSV import with validation, preview, duplicate checks and downloadable row errors.
+11. Search, filtering, pagination, basic reports and authorized exports.
+12. Audit logs for important administrative changes.
+13. Setup/deployment documentation and staff handover guide.
+
+Rules:
+- School data is tenant-scoped. User identity is separate from school membership.
+- A user may belong to multiple schools; every protected request verifies active membership and permissions.
+- Student profile is separate from session-specific enrolment history.
+- Guardian/student links and academic references must be same-school.
+- Core fields stay relational; custom fields extend profiles, not replace core data.
+- Private documents/exports require authorization.
+- Preserve history and never silently overwrite existing records.
+
+Custom fields should support practical types: text, long text, number, date, dropdown, multi-select, checkbox and private file where appropriate. They need server-side validation and school-specific definitions. Deactivating a field must not silently delete its saved values.
+
+Out of scope: online admissions, attendance/biometrics, exams/results, fees/payments, payroll, leave/recruitment, timetable, parent portal, mobile app, paid SaaS billing and microservices.
+
+For every feature, define testable criteria for successful behavior, validation failures, authorization, tenant isolation and database integrity. Verify existing functionality before rebuilding it.

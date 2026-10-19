@@ -1,0 +1,27 @@
+PROMPT — BUILD THE WORKING APPLICATION
+
+Implement in small end-to-end slices, not just architecture documents or static screens.
+
+Suggested order:
+A. Auth, school setup, memberships, active school context, permissions and tenant-isolation tests.
+B. Sessions, terms, classes and arms.
+C. Student CRUD, admission numbers, enrolment history, promotion and transfers.
+D. Guardian directory/linking, staff-created links, configured limit, audited exception and tests.
+E. Staff profiles, employment history, departments, documents and basic assignments.
+F. Custom profile sections/fields for students and staff.
+G. CSV templates, validation, preview, duplicate detection, row-level error download, search, pagination and basic reports.
+H. UI consistency, audit views, documentation and release checks.
+
+Use existing repository conventions unless there is a clear reason to change them. Use migrations, database constraints, server-side validation, policies/gates, tenant middleware, transactions, Eloquent relationships and automated tests. Paginate lists and avoid N+1 queries where practical. Protect files and exports. Avoid unnecessary packages and speculative abstractions.
+
+For every slice:
+1. State the immediate objective briefly.
+2. Implement the necessary database, business logic, authorization and UI.
+3. Add/update tests.
+4. Run targeted tests and relevant checks.
+5. Fix failures before continuing.
+6. Record files changed and remaining issues.
+
+Guardian limit must be enforced server-side and safely under concurrent requests. Duplicate links must be prevented. Exceptions require explicit permission, a reason and an audit event. Custom fields must be validated against the active school's field definitions.
+
+Keep Phase 1 focused. Do not build deferred modules. Make routine decisions independently and document only material assumptions.

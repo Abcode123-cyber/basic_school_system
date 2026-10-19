@@ -1,0 +1,78 @@
+SECURITY AND MULTI-TENANCY REQUIREMENTS
+=======================================
+
+Security must be built into the server-side workflows without unnecessary complexity.
+
+TENANT CONTEXT
+- Initial school URLs use paths such as /schools/{slug}/...
+- Resolve the school from the route and load it as active tenant context.
+- For every protected school request, verify the signed-in user's active membership and permission for that school.
+- Changing a URL slug or record ID must never grant access.
+- A slug is not the permanent database identity.
+- Platform administration routes and authorization are separate from school routes.
+
+TENANT ISOLATION
+Use layered protection:
+1. Tenant middleware/context.
+2. Policies/gates and permission checks.
+3. Tenant-aware Eloquent relationships and queries.
+4. Database foreign keys, uniqueness and integrity constraints.
+5. Automated cross-tenant access tests.
+Global scopes may add defense but must not be the only protection.
+
+Apply tenant scope to students, staff, guardians, student-guardian relationships, sessions, terms, classes, arms, custom fields, documents, imports, exports, reports, search, scheduled work and school audit logs.
+
+IDENTITY AND MEMBERSHIP
+- User identity is separate from school membership.
+- Deactivating one membership revokes access to that school without disabling other memberships.
+- Staff employment status is separate from account status.
+- School administrators cannot grant platform privileges to themselves.
+- School administrators manage only roles/permissions permitted by their own authority and platform limits.
+
+ROLES AND PERMISSIONS
+- Use server-side role-based permissions.
+- Separate view, create, update, deactivate, import, export, approve, configure and manage-access actions where useful.
+- Check authorization on every request, not only by hiding buttons.
+- Apply record-level access to assigned-class/student views if enabled.
+- Require explicit permission for guardian-limit exceptions and sensitive fields.
+
+AUTHENTICATION
+- Use Laravel's established secure authentication or the repository's working implementation.
+- Hash passwords with Laravel's configured secure hashing.
+- Password reset tokens are time-limited and single-use; responses must not disclose account existence.
+- Regenerate sessions after login and privilege changes where appropriate.
+- Use secure cookies and HTTPS in production.
+- Require MFA for platform administrators where practical; do not invent custom cryptography.
+- Never log passwords, reset tokens, session IDs or secrets.
+
+FILES
+- Store student/staff documents outside the public web root or in private Laravel storage.
+- Downloads require authentication and authorization.
+- Validate file type/size as practical; use safe server-side filenames.
+- Prevent path traversal and cross-school file access.
+- Exports and import files must not be publicly accessible through guessable URLs.
+
+DATA INTEGRITY
+- Use transactions for multi-step operations.
+- Enforce uniqueness and relationships in the database.
+- Enforce guardian limits server-side, including concurrent requests.
+- Do not silently overwrite existing records during imports.
+- Preserve history where required and avoid indiscriminate hard deletes.
+- Do not expose sensitive details in errors/logs.
+
+AUDIT
+Log important role changes, guardian relationship changes, promotions/transfers, imports/exports, status changes and sensitive configuration changes. Include actor, school context, action, target and timestamp. Do not log secrets or unnecessary sensitive payloads.
+School users see only authorized logs for their school. Platform security logs are separately restricted.
+
+REQUIRED TESTS
+- School A cannot view/update School B records by changing URL, ID, query parameter or payload.
+- User without membership cannot access school routes.
+- Deactivated membership loses access to that school.
+- User cannot self-assign unauthorized roles or platform privileges.
+- Cross-school guardian/student links are rejected.
+- Cross-school class/session/arm references are rejected.
+- Private files and exports cannot be downloaded by unauthorized users.
+- Imports cannot bypass tenant checks or permissions.
+- Guardian limits and exception permissions are enforced.
+- Direct HTTP requests enforce permissions.
+- Failed operations preserve database integrity.

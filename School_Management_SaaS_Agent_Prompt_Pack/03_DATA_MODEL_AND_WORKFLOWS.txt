@@ -1,0 +1,77 @@
+DATA MODEL AND WORKFLOWS — INITIAL DESIGN
+=========================================
+
+Use existing repository naming conventions where reasonable. These are logical entities; adapt exact names/columns to Laravel conventions and the codebase.
+
+1. PLATFORM / ACCESS
+- users: platform identity, login credentials, account status and MFA-related fields as appropriate.
+- schools: stable ID, name, unique slug, status, branding/contact fields and timezone.
+- school_memberships: user_id, school_id, status and membership lifecycle.
+- roles, permissions, role_permissions, membership_roles: role-based access control. Scope roles appropriately to a school and separate platform roles.
+- school_settings: school-specific configurable settings, including guardian policy.
+
+2. ACADEMICS
+- academic_sessions: school-owned session name, start/end dates, status/current flag.
+- academic_terms: school/session relationship, term name, start/end dates and status.
+- classes: school-owned configurable class names.
+- class_arms: school-owned arm names associated with classes.
+- class/staff assignments: staff, class/subject and session relationship as needed.
+- Enforce that referenced session, term, class and arm belong to the same school.
+
+3. STUDENTS
+- students: permanent profile, school_id, admission_number, standard personal/contact fields, status and timestamps.
+- student_enrolments: student, academic session, class/arm, effective dates, status and history.
+- student_transfers or suitable placement history: origin/destination placement, effective date, reason, actor and timestamps.
+- Student profile is not duplicated each academic session. Enrolment/placement history is separate from the core student record.
+- Use constraints for school-specific admission-number uniqueness and duplicate enrolments according to the chosen lifecycle model.
+
+4. GUARDIANS
+- parents_guardians: school-owned contact/profile record.
+- student_guardians: school_id, student_id, guardian_id, relationship_type, primary contact flag, emergency contact flag, collection authorization, contact preferences, status, created_by and timestamps.
+- Ensure student and guardian belong to the same school.
+- Prevent duplicate active links between the same student and guardian.
+- Enforce one primary contact per student if the school policy requires it; implement changes transactionally.
+- Guardian maximum is school-configurable, default four active links, with optional unlimited mode and permission-controlled audited exceptions.
+- Authorized staff can create guardian records and links on behalf of a student. Preserve created_by attribution.
+- Do not automatically merge existing guardian profiles; use safe duplicate detection and controlled resolution if implemented.
+
+5. STAFF
+- staff_profiles: school-owned profile, staff number and standard personal details.
+- staff_employments: school-specific employment record, job title, department, appointment/end dates, type, status and history.
+- departments: school-owned departments.
+- staff_documents: private file metadata linked to school and staff record.
+- staff_class_assignments and staff_subject_assignments where needed for Phase 1.
+- A staff user account and staff employment record are distinct. Not every staff record needs a login account.
+- If a person works at more than one school, their school employment records remain separate.
+
+6. CUSTOM PROFILE FIELDS
+- custom_profile_sections: school_id, profile_type (student/staff), title, display order and active status.
+- custom_profile_fields: school_id, section, key/slug, label, field type, required flag, help text, validation/configuration, display order and active status.
+- custom_field_options: options for select/multi-select fields.
+- custom_field_values: school_id, field_id, profile reference or another safe relational design, and typed value storage.
+- Choose a robust, queryable design. Avoid polymorphic designs that make foreign-key integrity impossible without safeguards. Briefly document the choice.
+- Validate values against field definitions server-side.
+- Custom fields cannot override authorization or tenant scope.
+
+7. IMPORTS / AUDIT / FILES
+- import_batches and import_errors: school, initiating user, file metadata, status, totals and row-level errors.
+- audit_logs: actor, school context when applicable, action, target, timestamp and safe metadata.
+- Store uploaded documents privately. Protect generated exports and temporary import files; apply expiry/cleanup where practical.
+
+CORE WORKFLOWS
+A. School setup: create school -> configure basics -> create academic session/term/classes/arms -> create initial administrator/membership.
+B. Student registration: validate core fields -> generate/check admission number -> create student and initial enrolment in a transaction -> add guardian relationships.
+C. Add guardian: authorize actor -> choose existing same-school guardian or create new one -> validate relationship and configured limit -> save relationship transactionally -> audit.
+D. Promote students: select eligible students -> preview destination -> validate session/class/arm and conflicts -> confirm -> create next enrolments and history -> audit.
+E. Class/arm transfer: validate same-school destination -> preserve old placement -> create new placement/history -> audit.
+F. Staff registration: create staff profile and employment record -> optionally link a user/membership if login is needed -> assign department/class/subjects as authorized.
+G. Custom fields: administrator configures section and field -> server validates values -> values display in authorized profile screens and supported imports/exports.
+H. Import: upload -> validate -> preview valid/invalid rows -> confirm -> process transactionally/in batches -> show summary and downloadable errors.
+
+INTEGRITY PRINCIPLES
+- Use transactions for multi-step changes.
+- Add foreign keys, unique indexes and appropriate constraints where supported.
+- Use school_id in school-owned tables and enforce same-school relationships.
+- Do not rely only on front-end validation.
+- Use soft deletion or status/history where appropriate; do not indiscriminately hard-delete school records.
+- Record actor and timestamps for important changes.

@@ -1,0 +1,55 @@
+PROMPT — INDEPENDENT VERIFICATION
+
+The agent's own description is not proof. Produce reproducible evidence from tests, commands and actual application behavior.
+
+Use available methods:
+- Existing PHPUnit/Pest automated tests.
+- HTTP feature tests for authentication, permissions and tenant isolation.
+- Migration/database integrity checks.
+- Browser workflow tests if available.
+- Screenshots at desktop/mobile sizes if browser tools are available.
+- Dependency/static-analysis checks only where configured or practical.
+- Manual checks for anything that cannot be automated.
+
+Critical scenarios:
+TENANCY
+- School A cannot access School B records by changing URL, slug, ID, query or payload.
+- Users without membership are denied.
+- Revoked membership loses access to that school only.
+- Users cannot grant themselves unauthorized roles or platform privileges.
+
+STUDENTS / ACADEMICS
+- Duplicate school admission numbers are rejected.
+- Cross-school class/session/arm references are rejected.
+- Promotion preserves old enrolment history.
+- Failed promotion does not leave partial changes.
+
+GUARDIANS
+- Existing guardian can be linked to another student in the same school.
+- Duplicate and cross-school links are rejected.
+- Limit is enforced server-side; inactive links do not count.
+- Authorized exception needs a reason and audit record.
+- Unauthorized exception is denied.
+- Concurrent additions cannot exceed the configured limit.
+- Actor attribution is saved when staff add guardians on behalf of students.
+
+STAFF / CUSTOM FIELDS
+- Employment status is separate from account/membership status.
+- Custom values follow field validation.
+- School A cannot access School B custom fields/values.
+- Deactivating a field does not silently delete saved values.
+
+IMPORTS / FILES
+- Invalid rows produce actionable errors.
+- Existing records are not silently overwritten.
+- Imports cannot reference another school's data.
+- Unauthorized users cannot download private files/exports.
+- Failed operations preserve database integrity.
+
+UI
+- Main pages render without errors.
+- Important forms submit and show validation feedback.
+- Actions work, not just buttons.
+- Key pages are readable and usable at tested viewport sizes.
+
+For each check, record exact command/action, PASS/FAIL/BLOCKED/NOT RUN, actual result and evidence path or test name. Do not claim a comprehensive security/accessibility/performance certification from limited checks. Clearly disclose unavailable tools and unverified production-host behavior.

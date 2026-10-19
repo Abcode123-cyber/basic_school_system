@@ -1,0 +1,18 @@
+SCHOOL MANAGEMENT SAAS — PROFESSIONAL AGENT PACK
+
+Read all numbered files in order. Give the agent access to the actual project repository as well as this folder.
+
+This pack is designed for evidence-led implementation, not just a long specification. The agent must inspect the real code and runtime, reuse working code, implement the agreed Phase 1 scope, test it, and report verifiable results. It must not ask the owner to decide routine technical matters.
+
+Product direction: configurable multi-school SaaS; Laravel 13/PHP 8.3+ where compatible; MySQL/MariaDB; Blade/HTML/CSS/JavaScript; one Laravel application and shared database; path-based school context; initial deployment target is compatible PHP shared hosting.
+
+Run order:
+01_MASTER_EXECUTION.txt
+02_REPOSITORY_AUDIT.txt
+03_SCOPE_AND_ACCEPTANCE.txt
+04_UI_UX_STANDARD.txt
+05_IMPLEMENTATION.txt
+06_VERIFICATION.txt
+07_HANDOVER.txt
+
+Important: these prompts cannot inspect or run a repository unless the agent actually has access to it. Do not treat plans or descriptions as evidence that code works.

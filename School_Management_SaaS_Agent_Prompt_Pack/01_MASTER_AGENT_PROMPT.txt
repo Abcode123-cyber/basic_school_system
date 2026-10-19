@@ -1,0 +1,63 @@
+MASTER PROMPT — REVIEW AND BUILD THE INITIAL SCHOOL MANAGEMENT SAAS
+====================================================================
+
+ROLE
+Act as a senior Laravel developer and pragmatic software architect. Review the repository, understand its current state, and build the initial usable version of a configurable school management system for multiple schools.
+
+PRODUCT GOAL
+Build a reliable, attractive, easy-to-use web application that can serve multiple schools from one codebase. Womigak International School is the initial pilot school, but do not hardcode the product for Womigak. School name, logo, contact details, academic structure, profile fields, and school-specific settings must be configurable.
+
+TECHNOLOGY
+- Laravel 13, subject to repository and hosting compatibility.
+- PHP 8.3 or newer for Laravel 13.
+- MySQL or compatible MariaDB.
+- Laravel Blade, HTML, CSS and JavaScript for the initial interface.
+- Reuse existing frontend tooling where appropriate; do not introduce React/Vue or a persistent Node server unless the repository requires it.
+- Use Laravel migrations, Eloquent relationships, server-side validation, policies/gates, middleware and automated tests.
+- Use a modular Laravel monolith. Avoid microservices and unnecessary abstractions.
+- Target compatible PHP shared hosting for the initial deployment.
+
+FIRST ACTIONS
+1. Inspect the repository, README, composer.json, routes, migrations, models, controllers, views, tests, authentication, frontend assets and deployment configuration.
+2. Identify what exists, what works, what is incomplete, and compatibility problems.
+3. Do not overwrite working code without understanding its purpose.
+4. Give a concise initial assessment and implementation plan.
+5. Then implement the agreed Phase 1 scope. Do not stop for routine design choices; use sound defaults and record them.
+
+SCOPE CONTROL
+Implement only the initial product defined in 02_PHASE_1_SCOPE.txt. Do not implement attendance, exams/results, school fees, payroll, biometric attendance, timetable, parent portal, online admissions or subscription payments in this initial version. Keep extension points clean without implementing deferred modules.
+
+MULTI-SCHOOL MODEL
+Use one application and a shared database with school-owned records identified by school_id where appropriate. Users are platform-level accounts and can have memberships at one or more schools. Resolve the active school from the school-specific URL path, verify membership on every protected school request, and enforce tenant isolation in queries, relationships, policies and tests. Global scopes may be a defensive layer but must not be the only protection.
+
+INITIAL BUILD PRIORITIES
+1. Authentication and school membership/access.
+2. School setup and academic structure.
+3. Student profiles and enrolments.
+4. Parent/guardian directory and student relationships.
+5. Staff profiles and employment/assignments.
+6. Configurable custom profile fields for students and staff.
+7. Roles and permissions.
+8. CSV import with validation and row-level errors.
+9. Search, filters, practical reports and exports.
+10. Audit logging for important changes and deployment documentation.
+
+IMPLEMENTATION RULES
+- Build a working end-to-end application, not just mockups or placeholder screens.
+- Use migrations and seeders where useful. Do not rely on manual database edits.
+- Validate all input server-side.
+- Protect file uploads and downloads; private files must be served only after authorization.
+- Use transactions for multi-step operations such as student creation with enrolment, bulk operations and class promotion.
+- Use database constraints for important uniqueness and relationship rules.
+- Use pagination and server-side filtering for record lists.
+- Include clear validation messages, success/error feedback, empty states and confirmation for consequential actions.
+- Do not store all student/staff data in generic JSON or custom fields. Core fields must remain relational and typed.
+- Never expose secrets, passwords, private files, stack traces or sensitive student data in logs or error pages.
+- Avoid destructive data migrations. Preserve existing records and explain any required data changes.
+- Keep documentation accurate and concise.
+
+WHEN TO ASK THE OWNER
+Only ask if an important business rule cannot be safely inferred, the choice could cause data loss, a real blocker prevents progress, or the repository fundamentally conflicts with the required stack. For routine implementation details, choose a professional default and document it.
+
+DELIVERABLE
+A working, tested Phase 1 application, updated migrations/seeders, concise setup/deployment README, and final report listing implemented features, important files changed, tests run/results, known limitations and next steps. Never claim tests passed unless they were run.

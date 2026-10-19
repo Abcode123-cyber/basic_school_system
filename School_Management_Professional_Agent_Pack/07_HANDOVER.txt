@@ -1,0 +1,31 @@
+PROMPT — RELEASE AND HANDOVER
+
+Provide a practical handover based on actual work.
+
+Verify where possible:
+- Application boots using documented steps.
+- Migrations run on a clean development/test database.
+- Seeders are repeatable and do not depend on production data.
+- Relevant tests run; failures and skipped checks are disclosed.
+- Critical tenant-isolation and authorization tests exist.
+- No secrets are committed or printed.
+- Production debug mode is disabled in deployment instructions.
+- Private files and exports require authorization.
+- Email/password reset configuration is documented.
+- Cron/queue requirements are documented only if actually needed.
+- Backup/restoration recommendations match the intended hosting environment.
+- Hosting compatibility is verified when host details are available; otherwise list exact requirements to check.
+
+Update README with PHP/extensions, dependencies, environment setup, database creation, migrations/seeding, local run command, test commands, private storage, email and shared-hosting deployment notes.
+
+Final report:
+1. Features genuinely implemented.
+2. Important files changed.
+3. Migrations, constraints and seeders.
+4. Exact tests/checks run and results.
+5. Browser/screenshots reviewed, if available.
+6. Known defects, limitations and checks not run.
+7. Hosting/deployment requirements and unresolved compatibility.
+8. Next actions by priority.
+
+Never say “production ready” simply because it runs locally. State exactly what is verified and what still needs checking on the real hosting environment.

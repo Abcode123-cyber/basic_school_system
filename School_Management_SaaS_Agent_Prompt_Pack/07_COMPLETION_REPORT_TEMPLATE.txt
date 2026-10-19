@@ -1,0 +1,54 @@
+AGENT COMPLETION REPORT
+=======================
+
+At the end of each meaningful phase, provide a concise report:
+
+1. CURRENT STATUS
+- Phase completed:
+- Overall status: Complete / Partial / Blocked
+
+2. IMPLEMENTED
+- Actual features delivered.
+- Features intentionally deferred.
+
+3. IMPORTANT FILES CHANGED
+- Key models, migrations, controllers, requests, policies, views, routes, tests and configuration.
+- Purpose of each important change.
+
+4. DATABASE CHANGES
+- Migrations added/changed.
+- Constraints and indexes.
+- Seeder/factory changes.
+- Data migration risks.
+
+5. TESTS
+- Commands actually run.
+- Passed and failed tests.
+- Tests not run and why.
+- Security/tenant tests included.
+
+6. SECURITY REVIEW
+- Tenant isolation.
+- Authorization.
+- File handling.
+- Import/export protections.
+- Known risks.
+
+7. SETUP AND DEPLOYMENT
+- Required PHP version/extensions.
+- Environment variables.
+- Database setup and migrations.
+- Storage/private file configuration.
+- Queue/cron requirements.
+- Email configuration.
+- Shared-hosting notes.
+
+8. KNOWN LIMITATIONS
+- Incomplete features, assumptions and unresolved issues.
+- Do not describe mockups/placeholders as completed features.
+
+9. NEXT ACTIONS
+- Next practical steps in priority order.
+
+ACCURACY RULE
+Never claim code, tests, security checks, backups, deployment or features work unless actually verified.

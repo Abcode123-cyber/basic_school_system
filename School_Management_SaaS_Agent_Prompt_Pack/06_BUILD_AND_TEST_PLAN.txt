@@ -1,0 +1,72 @@
+BUILD PLAN — SIMPLE, INCREMENTAL AND TESTABLE
+=============================================
+
+Inspect the codebase and implement the practical initial product in bounded phases. Keep a concise decision log.
+
+PHASE 0 — REPOSITORY REVIEW
+- Inspect code, dependencies, database, authentication, UI, tests and deployment setup.
+- Identify reusable work and blockers.
+- Confirm Laravel/PHP compatibility.
+- Report current state and a short plan.
+- Do not rewrite working components without reason.
+
+PHASE 1 — FOUNDATION
+- Configure authentication and school membership.
+- Implement school setup and active school context.
+- Implement tenant middleware and authorization foundation.
+- Add roles/permissions and a basic school dashboard.
+- Add cross-school isolation tests before expanding data modules.
+
+PHASE 2 — ACADEMIC STRUCTURE
+- Sessions, terms, classes and arms.
+- Current session/term configuration.
+- Validation and tests for school ownership.
+
+PHASE 3 — STUDENTS AND GUARDIANS
+- Student CRUD and profile screens.
+- Admission-number handling.
+- Enrolment history and class/arm placement.
+- Guardian directory and relationship management.
+- Staff-created guardian links, configurable guardian limit, safe exceptions and audit.
+- Promotion and transfer workflows with integrity tests.
+
+PHASE 4 — STAFF AND CUSTOM FIELDS
+- Staff profiles, employment history, departments and assignments.
+- Custom profile sections/fields for students and staff.
+- Validation, permission-aware rendering and tests.
+
+PHASE 5 — IMPORTS, REPORTS AND POLISH
+- CSV templates, preview, validation, duplicate detection and row-level error downloads.
+- Search, filters, pagination and useful reports.
+- Audit log views and authorized exports.
+- Responsive UI and usability refinements.
+
+PHASE 6 — RELEASE READINESS
+- Run the relevant test suite.
+- Check tenant isolation, authorization, imports, file access and database integrity.
+- Document setup, environment variables, deployment, scheduled tasks and backups.
+- Verify migrations work on a clean database.
+- State honestly what was and was not tested.
+
+TESTING
+- Use existing test framework, normally PHPUnit or Pest if already configured.
+- Test business rules and authorization, not only happy paths.
+- Include tenant isolation tests early.
+- Run targeted tests during development and the relevant full suite before completion.
+- If tests cannot run due to environment/dependency issues, report the blocker; do not claim success.
+- Keep factories/seeders safe and repeatable.
+- Never use production data for tests.
+
+QUALITY
+- Prefer clear Laravel conventions.
+- Use Form Requests or equivalent validation.
+- Use policies/gates and middleware for authorization.
+- Use Eloquent relationships and database constraints.
+- Use transactions for multi-step operations.
+- Use pagination and avoid N+1 queries where practical.
+- Avoid unnecessary packages; inspect existing dependencies first.
+- Keep frontend dependencies compatible with hosting.
+- Do not implement deferred modules.
+
+ASK ONLY FOR A REAL BLOCKER
+Ask the owner only when a decision is genuinely business-critical, an operation risks data loss, or implementation is blocked by a material conflict. Otherwise choose a reasonable default and document it.

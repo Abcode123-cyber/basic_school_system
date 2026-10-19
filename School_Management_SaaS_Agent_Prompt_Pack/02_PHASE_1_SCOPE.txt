@@ -1,0 +1,107 @@
+PHASE 1 — REQUIRED FEATURES AND EXCLUSIONS
+==========================================
+
+A. SCHOOL / TENANT SETUP
+- Multiple schools use the same application.
+- Each school has its own name, slug, status, logo/branding, contact details and settings.
+- Use school-specific URL paths initially, e.g. /schools/{school-slug}/...
+- A slug is a locator, not the permanent school identity.
+- Provide straightforward school setup and initial school administrator setup.
+- Do not hardcode Womigak International School; it is only the pilot example.
+
+B. AUTHENTICATION AND ACCESS
+- Secure login and logout.
+- Password reset with time-limited, single-use tokens and generic responses that do not disclose whether an account exists.
+- Platform-level user identities can belong to one or more schools.
+- School membership status controls access to that school.
+- Configurable school roles and permissions.
+- Platform administration is separate from school administration.
+- School administrators cannot grant themselves platform-level privileges.
+
+C. ACADEMIC STRUCTURE
+- Academic sessions (e.g. 2026/2027) and terms belonging to sessions.
+- Configurable classes and class arms.
+- School-defined names; do not assume all schools use the same structure.
+- Ability to identify the current session and term.
+- Basic staff class/subject assignments where needed; no timetable.
+
+D. STUDENT MANAGEMENT
+- Create, view, edit, search, filter and deactivate/archive student records according to permissions.
+- Student profile includes core identity, contact, address and school placement information.
+- Generate or validate school-specific admission numbers; prevent duplicates within the relevant school.
+- Student status and enrolment/class placement are separate.
+- Keep enrolment history when students are promoted or moved.
+- Support class/arm changes, controlled promotion and transfer/withdrawal status while retaining history.
+- Provide useful student lists and basic reports.
+- Online admission application/approval is out of scope.
+
+E. PARENT / GUARDIAN MANAGEMENT
+- Each school maintains its own guardian directory.
+- One guardian can link to multiple students; a student can have multiple guardians.
+- Staff with explicit permission can add a guardian on behalf of a student.
+- Staff can link an existing guardian from the same school or create a new one.
+- Record relationship type, primary contact, emergency contact, contact preferences and authorized collection status where configured.
+- Avoid duplicate guardian profiles and duplicate student-guardian links.
+- Each school configures maximum active guardians per student. Default: four; configurable, with optional unlimited mode.
+- Exceptions require explicit permission, a recorded reason and an audit event.
+- Count active links, not inactive historical links.
+- Enforce the limit server-side and during imports; handle concurrent requests safely.
+- No parent login portal in Phase 1.
+
+F. STAFF MANAGEMENT
+- Create, view, edit, search, filter and deactivate staff access/employment records according to permissions.
+- Staff core profile, staff number, contact details, department, job title, employment type, appointment date and employment status.
+- Store qualifications/certifications and authorized staff documents.
+- Support class-teacher and subject assignments where needed.
+- Preserve employment and assignment history when details change.
+- Separate login account status, school membership status and employment status.
+- No payroll, biometric attendance, leave management or recruitment module.
+
+G. CONFIGURABLE PROFILE FIELDS
+- Standard student and staff fields remain structured database columns.
+- Authorized school administrators can create custom profile sections and fields for student and staff profiles without code changes.
+- Support short text, long text, number, date, dropdown, multi-select, checkbox/boolean and private file upload where appropriate.
+- Field settings include label, help text, required/optional, options, display order and active/inactive status.
+- Fields are school-scoped and tied to a profile type.
+- Values are tied to the relevant student/staff record and school.
+- Custom fields render in create/edit/view screens and support appropriate import/export behavior where practical.
+- Restrict sensitive fields where needed.
+- Core fields such as school_id, admission number, class placement, staff employment status and permissions cannot be custom fields.
+- Deactivating a field must not silently destroy existing values.
+
+H. IMPORTS, REPORTS AND EXPORTS
+- Support CSV import first; Excel may use an established package if available and appropriate.
+- Validate headers, required values, dates, referenced classes/arms, duplicates and school ownership.
+- Show preview and clear row-level errors before committing.
+- Allow downloading failed rows and reasons.
+- Do not silently overwrite existing records.
+- Provide useful searchable lists and basic reports.
+- Exports must be permission-checked and tenant-scoped.
+
+I. SCHOOL SETTINGS AND AUDIT
+- School identity and branding.
+- Academic session/term settings.
+- Admission/staff numbering settings where appropriate.
+- Guardian limit policy.
+- Custom profile field configuration.
+- User, role and permission management.
+- Record important administrative actions: actor, school context, action, target record, timestamp and safe metadata. Never log passwords, tokens or sensitive document contents.
+
+J. DATA MIGRATION / TRAINING
+- Support importing existing digital records through documented templates.
+- Paper-only records can be entered by authorized school staff.
+- Include concise setup/use documentation and a practical staff handover guide.
+
+EXPLICITLY OUT OF SCOPE FOR PHASE 1
+- Online admission applications and approval workflows.
+- Attendance and biometric attendance.
+- Exams, grading and results.
+- School fees, billing and payment processing.
+- Parent/guardian portal or mobile app.
+- Payroll, leave management and recruitment.
+- Timetable management.
+- Paid SaaS subscription billing.
+- Native mobile app.
+- Microservices or complex event-driven infrastructure.
+
+Keep extension points clean, but do not build these deferred modules.

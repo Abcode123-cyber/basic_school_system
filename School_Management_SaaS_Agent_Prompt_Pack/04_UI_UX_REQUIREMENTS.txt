@@ -1,0 +1,87 @@
+UI / UX REQUIREMENTS
+====================
+
+DESIGN GOAL
+Create a polished, modern, professional school management web application that is easy for school staff to learn. Favor clarity, consistency and speed over decorative complexity. Responsive on desktop, tablet and mobile.
+
+GENERAL LAYOUT
+- Consistent header with school identity, active school context, user menu and notifications if implemented.
+- Collapsible sidebar on desktop; compact navigation on mobile.
+- Show only navigation items permitted for the signed-in user.
+- Clear page titles, primary actions, breadcrumbs where helpful and concise feedback.
+- Consistent forms, buttons, badges, tables, dialogs and validation messages.
+- Avoid excessive animations, oversized cards and unnecessary dashboard widgets.
+
+MAIN NAVIGATION
+- Dashboard
+- Students
+- Parents & Guardians
+- Staff
+- Academic Structure
+- Imports / Exports
+- Reports
+- Users, Roles & Permissions
+- Custom Profile Fields
+- School Settings
+Menus must be permission-aware. Do not show future modules that are out of scope.
+
+DASHBOARDS
+- Show simple, useful totals and recent activity relevant to the user's role.
+- Do not fabricate sample counts in production.
+- Quick actions only when the user has permission.
+- Teachers see only authorized assigned-class/student information.
+- Platform administration has a separate platform dashboard.
+
+STUDENT DIRECTORY
+- Search by name and admission number.
+- Filter by session, class, arm and status.
+- Server-side pagination and filtering.
+- Clear empty/no-results states.
+- Avoid loading every student into the browser at once.
+
+STUDENT PROFILE
+Tabs or grouped sections:
+- Overview
+- Personal details
+- Academic enrolments/history
+- Parents & Guardians
+- Documents
+- Custom fields
+- Audit history (authorized roles only)
+Display admission number, current placement and status clearly.
+Edit, class change, promotion, transfer and deactivation actions must be permission-checked.
+
+PARENT / GUARDIAN EXPERIENCE
+- Search/select existing guardian or create a new guardian.
+- Make clear whether a guardian is already linked to the student.
+- Show relationship type and contact/collection flags.
+- Display configured maximum and current active guardian count.
+- Explain why a link is blocked and whether an authorized exception is available.
+- Prevent double submission and show results clearly.
+
+STAFF EXPERIENCE
+- Staff directory with search and filters.
+- Profile sections for personal details, employment, qualifications, department/assignments, documents and custom fields.
+- Show employment status separately from login/membership status.
+- Preserve and display relevant employment history.
+
+FORMS
+- Keep core required fields clear.
+- Render custom profile sections and field types from school configuration.
+- Use inline validation and readable error messages.
+- Preserve entered data after validation errors when safe.
+- Confirm high-impact actions such as bulk promotion or deactivation.
+- Use full pages for long forms rather than forcing everything into modals.
+
+IMPORTS
+- Provide template and mapping guidance where needed.
+- Preview valid and invalid rows before committing.
+- Show row-level errors, totals and progress.
+- Provide downloadable error file.
+- Make clear that existing records will not be silently overwritten.
+
+ACCESSIBILITY / RESPONSIVENESS
+- Accessible labels, keyboard navigation, focus states and readable contrast.
+- Do not rely on color alone to convey status.
+- Tables remain usable on small screens through responsive layouts or horizontal scrolling.
+- Avoid heavy client-side dependencies when Blade is sufficient.

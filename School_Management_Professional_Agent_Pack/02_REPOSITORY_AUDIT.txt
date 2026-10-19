@@ -1,0 +1,19 @@
+PROMPT — INSPECT THE RAW MATERIAL FIRST
+
+Inspect the actual repository rather than relying on summaries or assumptions.
+
+Inspect README, composer.json/lock, PHP/Laravel versions, routes, middleware, auth, policies, migrations, models, relationships, controllers, validation, views, CSS/JS, frontend tooling, tests, file handling, imports/exports, environment examples, and deployment configuration. Check Git status if available. Never print secrets from environment files.
+
+Where possible, run baseline tests, inspect route/configuration output, check runtime versions, and start the application or use browser tooling. Record exact commands and actual results. Do not make broad changes during the audit.
+
+Report concisely:
+1. What exists and is verified.
+2. What exists but is incomplete/broken.
+3. What is missing from Phase 1.
+4. Security, data integrity and tenant-isolation risks.
+5. Compatibility/hosting risks.
+6. Baseline test results and commands.
+7. Existing code worth reusing.
+8. A short implementation order.
+
+A README, previous AI answer or TODO list is not proof that a feature works. If a check cannot run, say why. Then continue to implementation unless a genuine blocker exists.

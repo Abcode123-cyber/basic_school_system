@@ -1,0 +1,23 @@
+SCHOOL MANAGEMENT SAAS — AGENT PROMPT PACK
+==========================================
+
+Purpose: instructions for reviewing and building the initial multi-school school management system. Read files in numerical order.
+
+Working style:
+- Keep the initial product practical and straightforward. Do not over-engineer it.
+- Make routine technical decisions using established Laravel best practices. Do not repeatedly ask the owner about ordinary engineering choices.
+- Inspect the existing repository before changing anything. Preserve useful existing work.
+- Give a concise initial assessment and phased plan, then proceed unless a genuine blocker or destructive decision requires approval.
+- Do not build future modules just because they are mentioned as possible extensions.
+- Never claim a feature or test works unless it has actually been implemented or run.
+
+Read in order:
+1. 01_MASTER_AGENT_PROMPT.txt
+2. 02_PHASE_1_SCOPE.txt
+3. 03_DATA_MODEL_AND_WORKFLOWS.txt
+4. 04_UI_UX_REQUIREMENTS.txt
+5. 05_SECURITY_AND_MULTI_TENANCY.txt
+6. 06_BUILD_AND_TEST_PLAN.txt
+7. 07_COMPLETION_REPORT_TEMPLATE.txt
+
+These files define the requested initial product. If the repository conflicts with them, explain briefly and propose the simplest safe resolution. Do not inflate scope.

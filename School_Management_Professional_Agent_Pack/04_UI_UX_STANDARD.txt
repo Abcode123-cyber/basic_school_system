@@ -1,0 +1,22 @@
+PROMPT — PROFESSIONAL UI/UX STANDARD
+
+The entire application must look and behave like a carefully designed commercial SaaS product. Visual quality is a core requirement, not a finishing touch. Inspect the current UI and tools before redesigning.
+
+Create a consistent reusable design system for typography, spacing, layout, colors, borders, buttons, forms, tables, badges, alerts, dialogs, navigation, focus and interaction states. Reuse existing dependencies where appropriate; do not add a complex frontend stack without a real need.
+
+Required experience:
+- Professional responsive application shell with school identity, active-school context and clear navigation.
+- Role-appropriate dashboard with real data, useful actions and no fabricated statistics.
+- Polished student, guardian and staff directories with search, filters, pagination and meaningful actions.
+- Readable profiles organized into tabs/sections.
+- Clear forms, field grouping, validation, retained values where safe and useful error feedback.
+- Custom fields that look native to the application.
+- Import preview with valid/invalid row counts, actionable errors and downloadable error report.
+- Useful empty, loading, success, failure and no-results states.
+- Responsive desktop/tablet/mobile layouts.
+- Accessible labels, keyboard navigation, visible focus, sufficient contrast and no reliance on color alone.
+- Subtle purposeful animation only; avoid visual clutter.
+
+Avoid generic unstyled templates, inconsistent spacing, random icon styles, excessive gradients/cards, tiny low-contrast text, fake data, dead buttons and static-only mockups.
+
+If browser/screenshot tools are available, run the app and inspect key pages at desktop and mobile widths: login, dashboard, student directory/profile, guardian linking/limit error, staff profile, academic settings, custom field builder, import errors and permissions. Test interactions as well as appearance, fix overflow/alignment defects, and retain screenshot evidence. If browser review is unavailable, disclose that rather than claiming it happened.
