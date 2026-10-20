@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\CustomFieldValue;
 use App\Models\SchoolMembership;
 use App\Models\StaffDocument;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -128,7 +129,10 @@ class StaffCustomFieldsTest extends TestCase
         $this->post($this->url($s, 'custom-fields/fields'), $this->field('student', 'checkbox', ['label' => 'Consent']))->assertRedirect();
         $this->post($this->url($s, 'custom-fields/fields'), $this->field('student', 'select', ['label' => 'Empty select']))->assertSessionHasErrors('options');
         $f = fn ($label) => $s->customFields()->where('label', $label)->firstOrFail();
-        $blood = $f('Blood group'); $weight = $f('Weight'); $allergy = $f('Allergies'); $consent = $f('Consent');
+        $blood = $f('Blood group');
+        $weight = $f('Weight');
+        $allergy = $f('Allergies');
+        $consent = $f('Consent');
 
         $base = ['first_name' => 'Ada', 'last_name' => 'Obi'];
         $this->post($this->url($s, 'students'), $base)->assertSessionHasErrors("cf.{$blood->id}");                                   // required
@@ -172,7 +176,7 @@ class StaffCustomFieldsTest extends TestCase
         $this->put($this->url($a, "students/{$stA->id}"), ['first_name' => 'A', 'last_name' => 'B', 'admission_number' => $stA->admission_number, 'cf' => [$fieldB->id => 'leak']])->assertRedirect();
         $this->assertSame(0, CustomFieldValue::withoutGlobalScopes()->where('custom_field_id', $fieldB->id)->count());
         // and the DB refuses a forged cross-school value row
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         \DB::table('custom_field_values')->insert(['school_id' => $a->id, 'custom_field_id' => $fieldB->id, 'student_id' => $stA->id, 'value_text' => 'x', 'created_at' => now(), 'updated_at' => now()]);
     }
 

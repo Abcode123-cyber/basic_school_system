@@ -1,5 +1,11 @@
 <?php
 
+use App\Http\Middleware\ApplyPlatformSettings;
+use App\Http\Middleware\AssignRequestId;
+use App\Http\Middleware\PlatformAdmin;
+use App\Http\Middleware\PlatformPermission;
+use App\Http\Middleware\ResetTenant;
+use App\Http\Middleware\ResolveSchool;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,10 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'school' => \App\Http\Middleware\ResolveSchool::class,
-            'platform' => \App\Http\Middleware\PlatformAdmin::class,
+            'school' => ResolveSchool::class,
+            'platform' => PlatformAdmin::class,
+            'pcan' => PlatformPermission::class,
         ]);
-        $middleware->web(prepend: [\App\Http\Middleware\ResetTenant::class]);
+        $middleware->web(prepend: [ApplyPlatformSettings::class, AssignRequestId::class, ResetTenant::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('home'));
     })

@@ -84,7 +84,9 @@ class StudentPlacementController extends Controller
             ($data['arm_mode'] ?? '') === 'specific' ? (int) $data['to_arm'] : null, $request->user());
         Audit::log('student.bulk_'.$mode, null, "{$count} students: {$mode}", ['count' => $count, 'from_class_id' => (int) $data['from_class'], 'to_class_id' => $toClass, 'session_id' => $data['to_session'] ?? null]);
 
-        return redirect()->route('students.index')->with('status', "{$count} students were ".match ($mode) { 'graduate' => 'graduated', 'repeat' => 'moved to repeat the class', default => 'promoted' }.'.');
+        return redirect()->route('students.index')->with('status', "{$count} students were ".match ($mode) {
+            'graduate' => 'graduated', 'repeat' => 'moved to repeat the class', default => 'promoted'
+        }.'.');
     }
 
     public function transfer(Request $request, int $id, EnrolmentService $enrolments)

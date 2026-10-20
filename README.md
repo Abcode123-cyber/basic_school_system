@@ -25,7 +25,7 @@ php artisan migrate
 php artisan platform:create-admin you@example.com "Your Name"     # prompts for a password
 php artisan serve                      # http://localhost:8000
 ```
-Optional demo data (refuses to run in production, safe to re-run):
+Optional demo data (refuses to run in production, safe to re-run; also adds a pending and a suspended school, a support request, an announcement):
 `php artisan migrate:fresh --seed --seeder=DemoSeeder` → school at `/schools/pilot-school`,
 logins `admin@pilot.example.test` / `platform@example.test`, password `Password12345` (**demo only**).
 
@@ -40,7 +40,7 @@ Using MySQL locally: create an empty database, then set `DB_CONNECTION=mysql`, `
 
 ## Tests and checks
 ```bash
-php artisan test                 # 48 tests, in-memory SQLite
+php artisan test                 # 97 tests, in-memory SQLite
 composer audit                   # dependency advisories
 vendor/bin/pint --test           # code style
 ```

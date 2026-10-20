@@ -11,6 +11,7 @@ use App\Support\Audit;
 use App\Support\CurrentSchool;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -27,7 +28,7 @@ class AccessController extends Controller
         $mine = app(CurrentSchool::class)->permissions();
 
         return view('access.index', [
-            'members' => $school->memberships()->with(['user', 'roles'])->get()->sortBy(fn ($m) => strtolower($m->user->name)),
+            'members' => $school->memberships()->where('status', '!=', 'removed')->with(['user', 'roles'])->get()->sortBy(fn ($m) => strtolower($m->user->name)),
             'roles' => $school->roles()->with('permissions')->orderBy('name')->get(),
             'catalog' => config('permissions.catalog'),
             'mine' => $mine,
@@ -156,7 +157,7 @@ class AccessController extends Controller
 
     private function member(int $id): SchoolMembership
     {
-        return $this->school()->memberships()->with(['user', 'roles.permissions'])->findOrFail($id);
+        return $this->school()->memberships()->where('status', '!=', 'removed')->with(['user', 'roles.permissions'])->findOrFail($id);
     }
 
     private function guardNotSelf(SchoolMembership $m): void
@@ -221,7 +222,7 @@ class AccessController extends Controller
 
     private function uniqueRoleKey(string $name): string
     {
-        $base = \Illuminate\Support\Str::slug($name, '_') ?: 'role';
+        $base = Str::slug($name, '_') ?: 'role';
         $key = $base;
         $i = 2;
         while ($this->school()->roles()->where('key', $key)->exists()) {

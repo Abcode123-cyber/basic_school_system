@@ -2,13 +2,17 @@
 
 namespace Database\Seeders;
 
+use App\Http\Controllers\StaffRecordsController;
+use App\Models\BackupRecord;
+use App\Models\PlatformAnnouncement;
 use App\Models\School;
+use App\Models\SchoolStatusHistory;
+use App\Models\SupportTicket;
+use App\Models\SupportTicketEvent;
 use App\Models\User;
-use App\Services\EnrolmentService;
 use App\Services\GuardianLinker;
 use App\Services\SchoolProvisioner;
 use App\Services\StudentRegistrar;
-use App\Support\CurrentSchool;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -28,16 +32,45 @@ class DemoSeeder extends Seeder
 
             return;
         }
-        if (School::where('slug', 'pilot-school')->exists()) {
-            $this->command?->info('Demo school already exists; nothing to do.');
+        if (! School::where('slug', 'pilot-school')->exists()) {
+            $this->seedPilotSchool();
+        }
+        $this->seedPlatformExtras();
+    }
 
+    /** More schools in other lifecycle states, a support request, an announcement and a backup record. Idempotent. */
+    private function seedPlatformExtras(): void
+    {
+        if (School::where('slug', 'sunrise-academy')->exists()) {
             return;
         }
+        $owner = User::where('email', 'platform@example.test')->first();
+        $provisioner = app(SchoolProvisioner::class);
+        $sunrise = $provisioner->create(['name' => 'Sunrise Academy', 'slug' => 'sunrise-academy', 'school_type' => 'nursery_primary', 'education_levels' => ['Nursery', 'Primary'], 'city' => 'Abuja', 'state' => 'FCT', 'status' => 'pending_setup', 'email' => 'office@sunrise.example.test'],
+            User::firstOrCreate(['email' => 'head@sunrise.example.test'], ['name' => 'Bola Adeyemi', 'password' => 'Password12345']), $owner);
+        $hill = $provisioner->create(['name' => 'Hillcrest College', 'slug' => 'hillcrest-college', 'school_type' => 'secondary', 'education_levels' => ['Junior Secondary', 'Senior Secondary'], 'city' => 'Kaduna', 'state' => 'Kaduna', 'phone' => '0803 000 1111'],
+            User::firstOrCreate(['email' => 'principal@hillcrest.example.test'], ['name' => 'Musa Danjuma', 'password' => 'Password12345']), $owner);
+        $hill->forceFill(['status' => 'suspended', 'suspended_at' => now()->subDays(3)])->save();
+        SchoolStatusHistory::create(['school_id' => $hill->id, 'from_status' => 'active', 'to_status' => 'suspended', 'reason' => 'Term fees arrangement under review', 'actor_id' => $owner?->id]);
+
+        $pilot = School::where('slug', 'pilot-school')->first();
+        if ($pilot) {
+            $reporter = User::where('email', 'admin@pilot.example.test')->first();
+            $t = SupportTicket::create(['school_id' => $pilot->id, 'subject' => 'Arm B is missing from Primary 2', 'description' => 'We added Primary 2 B but it does not appear when promoting students.', 'category' => 'problem', 'priority' => 'normal', 'status' => 'open', 'reported_by' => $reporter?->id]);
+            SupportTicketEvent::create(['support_ticket_id' => $t->id, 'actor_id' => $reporter?->id, 'actor_side' => 'school', 'type' => 'created', 'visible_to_school' => true, 'body' => $t->description]);
+        }
+        PlatformAnnouncement::create(['title' => 'Scheduled maintenance', 'body' => 'The platform will be briefly unavailable on Sunday between 1am and 2am.', 'severity' => 'warning', 'audience' => 'all', 'status' => 'published', 'starts_at' => now(), 'ends_at' => now()->addDays(14), 'created_by' => $owner?->id]);
+        BackupRecord::create(['taken_at' => now()->subDays(2), 'kind' => 'full', 'status' => 'success', 'location' => 'XAMPP local export (demo entry)', 'recorded_by' => $owner?->id]);
+    }
+
+    private function seedPilotSchool(): void
+    {
 
         DB::transaction(function () {
             $platform = User::firstOrNew(['email' => 'platform@example.test']);
             $platform->fill(['name' => 'Platform Admin', 'password' => 'Password12345']);
             $platform->is_platform_admin = true;
+            $platform->platform_role = 'owner';
             $platform->save();
 
             $admin = User::firstOrCreate(['email' => 'admin@pilot.example.test'], ['name' => 'Ada Okafor', 'password' => 'Password12345']);
@@ -91,7 +124,7 @@ class DemoSeeder extends Seeder
 
             foreach ([['Grace', 'Ibe', 'Mathematics Teacher'], ['Samuel', 'Danjuma', 'English Teacher'], ['Kemi', 'Ajayi', 'School Secretary']] as $i => [$f, $l, $job]) {
                 $staff = $school->staff()->create(['staff_number' => 'STF/26/000'.($i + 1), 'first_name' => $f, 'last_name' => $l, 'gender' => $i === 1 ? 'Male' : 'Female']);
-                \App\Http\Controllers\StaffRecordsController::openEmployment($school, $staff, [
+                StaffRecordsController::openEmployment($school, $staff, [
                     'job_title' => $job, 'department_id' => $i < 2 ? $teaching->id : null, 'staff_category_id' => $cat->id, 'employment_type' => 'full_time', 'starts_on' => '2024-09-01',
                 ], $admin);
             }

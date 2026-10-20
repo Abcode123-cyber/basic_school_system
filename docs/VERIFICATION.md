@@ -1,5 +1,7 @@
 # Verification record
 
+> Platform console results are in the section “Platform administration console” at the end of this file.
+
 Environment: macOS, PHP 8.4.25, Laravel 13.37, SQLite (file for dev, in-memory for tests), Chrome (headless, via puppeteer-core), Composer 2.10.3.
 **No MySQL/MariaDB server was available**, so every database check below ran on SQLite. Production-host behaviour is unverified.
 
@@ -35,3 +37,41 @@ Environment: macOS, PHP 8.4.25, Laravel 13.37, SQLite (file for dev, in-memory f
 - Staff import is not included (students only). Guardian import is via the student file (two guardians per student).
 - Platform security logs are limited to school create/suspend entries.
 - Browser interaction coverage was a targeted pass, not an exhaustive regression suite.
+
+
+---
+
+# Platform administration console
+
+Environment: as above, plus XAMPP MariaDB 10.4.28 for migrations and the browser pass. Automated tests: **97 passed, 894 assertions** (48 from Phase 1 + 49 for the console), SQLite in memory.
+
+## Automated (PASS) — `tests/Feature/Platform*.php`
+| Area | What is asserted |
+|---|---|
+| Access | guests redirected; school users (incl. administrators) get 403 on every console route; flagged-but-roleless users refused; auditor can read but every write returns 403 **and is logged as `denied`**; operations/support least privilege; school-role changes cannot create platform power |
+| Directory | search (name/code/city), filters (status, type, onboarding, created dates), sort, pagination (25 schools), onboarding filter matches real setup, export excludes contacts by default, is audited and formula-safe |
+| Details/edit | page shows real counts/data; duplicate code & slug refused; reserved slugs; code immutable after setup; slug change keeps old URL working (301) and reserves it; primary administrator must be an active admin of that school and cannot be cleared; audit has before/after, actor, role, request id |
+| Create/onboarding | provisions roles/settings/membership/steps; **no password** stored or mailed (setup link only); link works once; pending school blocks users until activated; double submit creates one school; mail failure leaves a working school with a *failed, retryable* step; mid-creation failure rolls everything back |
+| Lifecycle | all valid transitions with history; invalid transitions, missing/short reason, missing/wrong password refused (and refusals audited as `failed`); suspension blocks users, data counts unchanged, platform staff not locked out, reactivation restores; archive/restore reversible; pending needs an administrator |
+| Memberships | invite creates account+membership+setup link; existing user keeps password and other schools; removal keeps the account and other memberships and cannot be revived from the school screens; last administrator cannot be removed/deactivated/demoted; primary needs explicit valid replacement; recovery needs permission+reason+password, sends only a link, never changes a password; no-admin school appointment is an audited recovery; membership IDs from another school → 404 |
+| Operations | dashboard figures equal database counts (and respect the period); attention list only lists real problems; audit rows cannot be updated/deleted and contain no secrets; school users never see platform entries; usage counts per school; storage measured from files; settings validate, apply (default guardian limit for new schools only, upload limit, maintenance notice, name, support contact) and audit before/after; retention command; announcements draft/scheduled/live/expired/archived and targeting; support desk (internal notes hidden, cross-school isolation, reporter-only visibility); support sessions (purpose, expiry, early end, read-only, blocked areas, other schools closed, role check, forged grant ignored); health page truthful; platform-user safeguards |
+
+## Browser (Chrome headless, 1366×900 and 390×844, against XAMPP MariaDB data) — PASS
+Signed in as platform owner; created a school through the form; activation modal with a **wrong password** (modal reopened with the error), then correct; suspend modal without reason (validation shown), then with reason; opened a read-only support session (create form and export → 403); visited dashboard, directory (+filters), school page tabs, usage, audit, settings, announcements, support list/ticket, users, health. No JS errors, no 5xx. One mobile overflow defect (long log text on Health) was found and fixed; re-run clean on all console pages at mobile width. Screenshots were reviewed during development and are not stored in the repository.
+
+## Database
+Migrations applied cleanly to (a) a fresh SQLite database and (b) an **existing** MariaDB database holding Phase 1 data: platform admin became `owner`, school received a code, composite primary-administrator FK created (MySQL only; SQLite cannot add it afterwards).
+
+## Not built / not verified (deliberate or limits)
+- **Permanent school deletion**: not offered. No retention/legal policy exists; suspension and archive cover the lifecycle without data loss.
+- **Subscriptions/billing foundations**: not built (no approved commercial rules); nothing implies billing exists.
+- **MFA**: not implemented; re-entering the operator's own password is the only extra verification.
+- **Backups**: the app cannot take or verify backups; it keeps a manual record and warns when stale. No restore tooling.
+- **Scheduler/cron and queue-worker health**: cannot be verified (shown as such). Failed-jobs count only when that table has rows.
+- **Announcements** are in-app banners only (no email/SMS, no per-user dismissal, no delivery tracking).
+- **Security events**: platform authorisation refusals and failed lifecycle attempts are logged; failed *sign-ins* are rate-limited but not recorded in the audit log.
+- **Audit integrity**: append-only in the application only; direct database access can alter it. No database triggers (shared hosts often forbid them).
+- **Support sessions**: use is logged once per 15 minutes per session, not per page view.
+- **Sign-in metrics** use each person's latest sign-in only; there is no login history table.
+- School administrators who add members from their own *Users & roles* screen still set a temporary password (the invitation-link flow is used by the platform console, not yet by that school screen).
+- Console tests ran on SQLite; MariaDB was exercised by migration and the manual browser pass, not by the automated suite. Production hosting, real SMTP delivery and accessibility audit remain unverified.

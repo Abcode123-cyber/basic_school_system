@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\CustomFieldValue;
 use App\Models\Student;
+use App\Models\StudentGuardian;
 use App\Services\CustomFieldService;
 use App\Services\EnrolmentService;
 use App\Services\GuardianLinker;
 use App\Services\StudentRegistrar;
 use App\Support\Audit;
-use App\Support\CurrentSchool;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -73,7 +74,7 @@ class StudentController extends Controller
             'g_first_name' => ['nullable', 'required_with:g_phone,g_relationship', 'string', 'max:100'],
             'g_last_name' => ['nullable', 'required_with:g_first_name', 'string', 'max:100'],
             'g_phone' => ['nullable', 'string', 'max:40'],
-            'g_relationship' => ['nullable', 'required_with:g_first_name', Rule::in(\App\Models\StudentGuardian::RELATIONSHIPS)],
+            'g_relationship' => ['nullable', 'required_with:g_first_name', Rule::in(StudentGuardian::RELATIONSHIPS)],
         ] + $this->custom->rules($fields);
         $data = $request->validate($rules, [], $this->custom->attributeNames($fields));
 
@@ -117,9 +118,9 @@ class StudentController extends Controller
             'classes' => $school->classes()->where('status', 'active')->with(['arms' => fn ($q) => $q->where('status', 'active')])->orderBy('sort_order')->get(),
             'sessions' => $school->sessions()->where('status', 'active')->orderByDesc('starts_on')->get(),
             'currentSession' => $school->currentSession(),
-            'activity' => $user->can('audit.view') ? AuditLog::where('school_id', $school->id)->where('target_type', 'Student')->where('target_id', $student->id)->with('actor')->latest('id')->limit(30)->get() : collect(),
+            'activity' => $user->can('audit.view') ? AuditLog::where('school_id', $school->id)->where('scope', 'school')->where('target_type', 'Student')->where('target_id', $student->id)->with('actor')->latest('id')->limit(30)->get() : collect(),
             'canExceed' => $user->can('guardians.exceed_limit'),
-            'relationships' => \App\Models\StudentGuardian::RELATIONSHIPS,
+            'relationships' => StudentGuardian::RELATIONSHIPS,
         ]);
     }
 
@@ -177,7 +178,7 @@ class StudentController extends Controller
     {
         $school = $this->school();
         $student = $school->students()->findOrFail($id);
-        $value = \App\Models\CustomFieldValue::where('school_id', $school->id)->where('student_id', $student->id)->where('custom_field_id', $field)->firstOrFail();
+        $value = CustomFieldValue::where('school_id', $school->id)->where('student_id', $student->id)->where('custom_field_id', $field)->firstOrFail();
         abort_unless($value->value_text && str_starts_with($value->value_text, "schools/{$school->id}/") && Storage::disk('local')->exists($value->value_text), 404);
 
         return Storage::disk('local')->download($value->value_text, $value->file_name);
@@ -194,7 +195,7 @@ class StudentController extends Controller
             'currentSession' => $school->currentSession(),
             'sections' => $this->custom->sections($school, 'student'),
             'values' => $student->exists ? $this->custom->valuesFor($student) : collect(),
-            'relationships' => \App\Models\StudentGuardian::RELATIONSHIPS,
+            'relationships' => StudentGuardian::RELATIONSHIPS,
         ];
     }
 }

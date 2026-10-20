@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\ImportBatch;
 use App\Models\Student;
 use App\Models\StudentGuardian;
+use App\Services\GuardianLinker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -129,15 +130,15 @@ class ImportsExportsPagesTest extends TestCase
         $ac = $this->makeAcademics($s);
         $st = $this->makeStudent($s, [], ['academic_session_id' => $ac['session']->id, 'class_id' => $ac['p1']->id, 'class_arm_id' => $ac['a']->id]);
         $g = $this->makeGuardian($s);
-        \App\Models\StudentGuardian::count();
-        app(\App\Services\GuardianLinker::class)->link($st, $g, ['relationship' => 'Father'], $admin);
+        StudentGuardian::count();
+        app(GuardianLinker::class)->link($st, $g, ['relationship' => 'Father'], $admin);
         $staff = $this->makeStaff($s);
         $sec = $s->customSections()->create(['profile_type' => 'student', 'title' => 'Extra']);
         $s->customFields()->create(['custom_section_id' => $sec->id, 'profile_type' => 'student', 'key' => 'k', 'label' => 'Hobby', 'type' => 'text']);
         $this->actingAs($admin);
         foreach (['', 'students', 'students/create', "students/{$st->id}", "students/{$st->id}/edit", 'students/promote', 'students/promote?from_class='.$ac['p1']->id.'&mode=promote&to_session='.$ac['session']->id.'&to_class='.$ac['p2']->id.'&arm_mode=same',
-                  'guardians', 'guardians/create', "guardians/{$g->id}", "guardians/{$g->id}/edit", 'staff', 'staff/create', "staff/{$staff->id}", "staff/{$staff->id}/edit",
-                  'academics', 'custom-fields', 'custom-fields?type=staff', 'imports', 'imports/new', 'imports/template', 'reports', 'access', 'settings', 'audit'] as $path) {
+            'guardians', 'guardians/create', "guardians/{$g->id}", "guardians/{$g->id}/edit", 'staff', 'staff/create', "staff/{$staff->id}", "staff/{$staff->id}/edit",
+            'academics', 'custom-fields', 'custom-fields?type=staff', 'imports', 'imports/new', 'imports/template', 'reports', 'access', 'settings', 'audit'] as $path) {
             $this->get($this->url($s, $path))->assertOk();
         }
         $this->get('/')->assertRedirect($this->url($s));

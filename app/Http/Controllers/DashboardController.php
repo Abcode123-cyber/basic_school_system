@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\StaffEmployment;
-use App\Models\Student;
 use App\Models\StudentEnrolment;
 use Illuminate\Support\Facades\DB;
 

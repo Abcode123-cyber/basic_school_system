@@ -18,9 +18,18 @@ class CustomField extends Model
         return ['is_required' => 'boolean', 'is_active' => 'boolean'];
     }
 
-    public function section(): BelongsTo { return $this->belongsTo(CustomSection::class, 'custom_section_id'); }
+    public function section(): BelongsTo
+    {
+        return $this->belongsTo(CustomSection::class, 'custom_section_id');
+    }
 
-    public function options(): HasMany { return $this->hasMany(CustomFieldOption::class)->orderBy('sort_order')->orderBy('id'); }
+    public function options(): HasMany
+    {
+        return $this->hasMany(CustomFieldOption::class)->orderBy('sort_order')->orderBy('id');
+    }
 
-    public function hasOptions(): bool { return in_array($this->type, ['select', 'multiselect'], true); }
+    public function hasOptions(): bool
+    {
+        return in_array($this->type, ['select', 'multiselect'], true);
+    }
 }

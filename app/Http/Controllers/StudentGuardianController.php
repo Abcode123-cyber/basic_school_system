@@ -9,6 +9,7 @@ use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class StudentGuardianController extends Controller
 {
@@ -46,7 +47,7 @@ class StudentGuardianController extends Controller
                 // Looked up through the school relationship: another school's guardian id simply does not exist here.
                 $guardian = $school->guardians()->find($data['guardian_id']);
                 if (! $guardian) {
-                    throw \Illuminate\Validation\ValidationException::withMessages(['guardian_id' => 'Select a guardian from this school.']);
+                    throw ValidationException::withMessages(['guardian_id' => 'Select a guardian from this school.']);
                 }
             }
 

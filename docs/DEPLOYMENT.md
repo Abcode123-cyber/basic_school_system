@@ -31,6 +31,12 @@ This project was built and tested on PHP 8.4 / SQLite on macOS. The following **
 Place the Laravel folder *above* `public_html`, copy the contents of `public/` into `public_html`, and edit the two paths in `public_html/index.php`
 to point at the Laravel folder. Confirm `https://your-domain/.env` and `/storage/…` return 404.
 
+## Platform console on a new install
+1. `php artisan migrate --force` — the platform migrations are additive: existing platform admins become *Owner*, existing schools get a code and keep their status.
+2. Create the first owner: `php artisan platform:create-admin you@example.com "Your Name"`.
+3. Set real email before inviting anyone (school administrators and platform staff get **setup links by email**; with `MAIL_MAILER=log` the link only appears in `storage/logs/laravel.log` and the console warns you).
+4. Optional retention job: `php artisan audit:prune` (see docs/PLATFORM_CONSOLE.md).
+
 ## Email / password reset
 Password reset uses Laravel's broker with an expiring single-use token (60 min) and a neutral response. It needs working SMTP. Until mail is configured
 (`MAIL_MAILER=log`), links are written to `storage/logs/laravel.log` — fine for testing, not for production.

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
-use App\Models\StaffEmployment;
+use App\Models\CustomFieldValue;
 use App\Models\StaffProfile;
 use App\Services\CustomFieldService;
 use App\Support\Audit;
@@ -120,7 +120,7 @@ class StaffController extends Controller
             'sessions' => $school->sessions()->where('status', 'active')->orderByDesc('starts_on')->get(),
             'currentSession' => $school->currentSession(),
             'canDocs' => $user->can('staff.documents'), 'canManage' => $user->can('staff.manage'),
-            'activity' => $user->can('audit.view') ? AuditLog::where('school_id', $school->id)->where('target_type', 'StaffProfile')->where('target_id', $staff->id)->with('actor')->latest('id')->limit(30)->get() : collect(),
+            'activity' => $user->can('audit.view') ? AuditLog::where('school_id', $school->id)->where('scope', 'school')->where('target_type', 'StaffProfile')->where('target_id', $staff->id)->with('actor')->latest('id')->limit(30)->get() : collect(),
         ]);
     }
 
@@ -146,7 +146,7 @@ class StaffController extends Controller
             if ($request->user()->can('access.manage') && $request->has('membership_id')) {
                 $mid = $data['membership_id'] ?? null;
                 if ($mid) {
-                    $membership = $school->memberships()->find($mid);
+                    $membership = $school->memberships()->where('status', '!=', 'removed')->find($mid);
                     $taken = $school->staff()->where('membership_id', $mid)->where('id', '!=', $staff->id)->exists();
                     if (! $membership || $taken) {
                         throw ValidationException::withMessages(['membership_id' => 'Choose a login from this school that is not already linked to another staff record.']);
@@ -172,7 +172,7 @@ class StaffController extends Controller
         $school = $this->school();
         $staff = $school->staff()->findOrFail($id);
         abort_unless(auth()->user()->can('staff.documents'), 403);
-        $value = \App\Models\CustomFieldValue::where('school_id', $school->id)->where('staff_profile_id', $staff->id)->where('custom_field_id', $field)->firstOrFail();
+        $value = CustomFieldValue::where('school_id', $school->id)->where('staff_profile_id', $staff->id)->where('custom_field_id', $field)->firstOrFail();
         abort_unless($value->value_text && str_starts_with($value->value_text, "schools/{$school->id}/") && Storage::disk('local')->exists($value->value_text), 404);
 
         return Storage::disk('local')->download($value->value_text, $value->file_name);
@@ -182,7 +182,7 @@ class StaffController extends Controller
     {
         $school = $this->school();
         $members = auth()->user()->can('access.manage')
-            ? $school->memberships()->with('user')->get()->mapWithKeys(fn ($m) => [$m->id => $m->user->name.' ('.$m->user->email.')'])->all()
+            ? $school->memberships()->where('status', '!=', 'removed')->with('user')->get()->mapWithKeys(fn ($m) => [$m->id => $m->user->name.' ('.$m->user->email.')'])->all()
             : [];
 
         return [

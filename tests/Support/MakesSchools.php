@@ -2,18 +2,15 @@
 
 namespace Tests\Support;
 
-use App\Models\AcademicSession;
-use App\Models\ClassArm;
 use App\Models\Guardian;
 use App\Models\School;
-use App\Models\SchoolClass;
 use App\Models\StaffProfile;
 use App\Models\Student;
 use App\Models\User;
-use App\Services\EnrolmentService;
 use App\Services\SchoolProvisioner;
 use App\Services\StudentRegistrar;
 use App\Support\CurrentSchool;
+use Illuminate\Support\Str;
 
 trait MakesSchools
 {
@@ -32,7 +29,7 @@ trait MakesSchools
     protected function makeSchool(string $name = 'Alpha School', ?string $slug = null): array
     {
         $admin = $this->makeUser('Admin of '.$name);
-        $school = app(SchoolProvisioner::class)->create(['name' => $name, 'slug' => $slug ?? \Illuminate\Support\Str::slug($name)], $admin);
+        $school = app(SchoolProvisioner::class)->create(['name' => $name, 'slug' => $slug ?? Str::slug($name)], $admin);
         app(CurrentSchool::class)->clear();
 
         return [$school, $admin];
@@ -88,6 +85,19 @@ trait MakesSchools
         $this->seq++;
 
         return $school->staff()->create($attrs + ['staff_number' => 'T'.$this->seq, 'first_name' => 'Staff'.$this->seq, 'last_name' => 'Member'.$this->seq]);
+    }
+
+    protected function platformUser(string $role = 'owner'): User
+    {
+        $u = $this->makeUser(ucfirst($role).' Staff');
+        $u->forceFill(['is_platform_admin' => true, 'platform_role' => $role])->save();
+
+        return $u->fresh();
+    }
+
+    protected function pw(array $extra = []): array
+    {
+        return ['current_password' => 'Password12345'] + $extra;
     }
 
     protected function url(School $school, string $path = ''): string

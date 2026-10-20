@@ -12,7 +12,13 @@ class Role extends Model
 
     protected $fillable = ['key', 'name', 'description'];
 
-    public function permissions(): HasMany { return $this->hasMany(RolePermission::class); }
+    public function permissions(): HasMany
+    {
+        return $this->hasMany(RolePermission::class);
+    }
 
-    public function permissionKeys(): array { return $this->permissions()->pluck('permission')->all(); }
+    public function permissionKeys(): array
+    {
+        return $this->permissions()->pluck('permission')->all();
+    }
 }

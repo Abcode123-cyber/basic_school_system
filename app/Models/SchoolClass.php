@@ -15,7 +15,13 @@ class SchoolClass extends Model
 
     protected $fillable = ['name', 'sort_order', 'status', 'school_level_id'];
 
-    public function level(): BelongsTo { return $this->belongsTo(SchoolLevel::class, 'school_level_id'); }
+    public function level(): BelongsTo
+    {
+        return $this->belongsTo(SchoolLevel::class, 'school_level_id');
+    }
 
-    public function arms(): HasMany { return $this->hasMany(ClassArm::class, 'class_id'); }
+    public function arms(): HasMany
+    {
+        return $this->hasMany(ClassArm::class, 'class_id');
+    }
 }

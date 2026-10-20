@@ -6,7 +6,9 @@ use App\Models\AuditLog;
 use App\Models\Student;
 use App\Models\StudentEnrolment;
 use App\Services\EnrolmentService;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Tests\Support\MakesSchools;
 use Tests\TestCase;
 
@@ -80,7 +82,7 @@ class AcademicsStudentsTest extends TestCase
 
         // Service level: forging ids is refused too
         $student = $this->makeStudent($a);
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->expectException(ValidationException::class);
         app(EnrolmentService::class)->place($a, $student, $acA['session']->id, $acB['p1']->id, null, 'transfer', $adminA);
     }
 
@@ -91,7 +93,7 @@ class AcademicsStudentsTest extends TestCase
         $acA = $this->makeAcademics($a);
         $acB = $this->makeAcademics($b);
         $student = $this->makeStudent($a);
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         \DB::table('student_enrolments')->insert([
             'school_id' => $a->id, 'student_id' => $student->id, 'academic_session_id' => $acA['session']->id, 'class_id' => $acB['p1']->id,
             'change_type' => 'admission', 'starts_on' => '2026-09-01', 'created_at' => now(), 'updated_at' => now(),

@@ -20,6 +20,7 @@
       ['School settings', 'settings.edit', 'sliders', 'school.settings', 'settings.*'],
       ['Audit log', 'audit.index', 'clock', 'audit.view', 'audit.*'],
     ],
+    'Support' => [['Help & support', 'help.index', 'info', null, 'help.*']],
   ];
 @endphp
 @section('body')
@@ -43,7 +44,7 @@
         @endif
       @endforeach
     </nav>
-    <div class="sidebar-foot">{{ config('app.name') }}</div>
+    <div class="sidebar-foot">{{ $platformName ?? config('app.name') }}</div>
   </aside>
   <div class="overlay" aria-hidden="true"></div>
   <div class="main">
@@ -58,12 +59,18 @@
           @if(auth()->user()->memberships()->where('status','active')->count() > 1 || auth()->user()->is_platform_admin)
             <a href="{{ route('home') }}"><x-icon name="swap"/>Switch school</a>
           @endif
-          @if(auth()->user()->is_platform_admin)<a href="{{ route('platform.schools.index') }}"><x-icon name="building"/>Platform</a>@endif
+          @if(auth()->user()->isPlatformStaff())<a href="{{ route('platform.dashboard') }}"><x-icon name="building"/>Platform console</a>@endif
           <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" data-no-loading><x-icon name="logout"/>Sign out</button></form>
         </div>
       </details>
     </header>
     <main class="content" id="main">
+      @if(! empty($supportGrant))
+        <x-alert type="warn" title="Read-only support session"><span>You are viewing this school as platform support, not as a school user. It ends at {{ $supportGrant->expires_at->format('H:i') }}. Purpose: {{ $supportGrant->purpose }}</span>
+          <form method="POST" action="{{ route('platform.support-session.revoke', $supportGrant->id) }}" style="display:inline">@csrf @method('DELETE')<button class="btn btn-secondary btn-sm" data-no-loading>End session</button></form></x-alert>
+      @endif
+      @if(! empty($maintenanceNotice))<x-alert type="info" title="Notice:">{{ $maintenanceNotice }}</x-alert>@endif
+      @foreach($announcements ?? [] as $ann)<x-alert :type="['info' => 'info', 'warning' => 'warn', 'critical' => 'bad'][$ann->severity]" :title="$ann->title">{{ $ann->body }}</x-alert>@endforeach
       @include('partials.flash')
       @yield('content')
     </main>

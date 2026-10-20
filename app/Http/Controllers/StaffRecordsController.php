@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\ClassArm;
 use App\Models\School;
-use App\Models\StaffDocument;
 use App\Models\StaffEmployment;
 use App\Models\StaffProfile;
 use App\Models\User;
+use App\Services\PlatformSettings;
 use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -100,7 +100,7 @@ class StaffRecordsController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'document_type' => ['required', Rule::in(['certificate', 'cv', 'id', 'contract', 'other'])],
-            'file' => ['required', 'file', 'max:5120', 'mimes:pdf,jpg,jpeg,png,doc,docx'],
+            'file' => ['required', 'file', 'max:'.app(PlatformSettings::class)->uploadLimitKb(), 'mimes:pdf,jpg,jpeg,png,doc,docx'],
         ]);
         $file = $request->file('file');
         $path = $file->storeAs("schools/{$school->id}/staff/{$staff->id}", bin2hex(random_bytes(12)).'.'.$file->extension(), 'local');

@@ -17,7 +17,7 @@ class HomeController extends Controller
             return redirect()->route('dashboard', $memberships->first()->school->slug);
         }
         if ($memberships->isEmpty() && $user->is_platform_admin) {
-            return redirect()->route('platform.schools.index');
+            return redirect()->route('platform.dashboard');
         }
 
         return view('dashboard.choose-school', ['memberships' => $memberships]);

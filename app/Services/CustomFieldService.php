@@ -41,17 +41,24 @@ class CustomFieldService
             $req = $f->is_required ? ['required'] : ['nullable'];
             $allowed = $f->options->pluck('value')->all();
             switch ($f->type) {
-                case 'text': $rules[$key] = [...$req, 'string', 'max:255']; break;
-                case 'textarea': $rules[$key] = [...$req, 'string', 'max:5000']; break;
-                case 'number': $rules[$key] = [...$req, 'numeric', 'between:-9999999999999,9999999999999']; break;
-                case 'date': $rules[$key] = [...$req, 'date']; break;
-                case 'select': $rules[$key] = [...$req, Rule::in($allowed)]; break;
+                case 'text': $rules[$key] = [...$req, 'string', 'max:255'];
+                    break;
+                case 'textarea': $rules[$key] = [...$req, 'string', 'max:5000'];
+                    break;
+                case 'number': $rules[$key] = [...$req, 'numeric', 'between:-9999999999999,9999999999999'];
+                    break;
+                case 'date': $rules[$key] = [...$req, 'date'];
+                    break;
+                case 'select': $rules[$key] = [...$req, Rule::in($allowed)];
+                    break;
                 case 'multiselect':
                     $rules[$key] = [...$req, 'array'];
                     $rules["{$key}.*"] = [Rule::in($allowed)];
                     break;
-                case 'checkbox': $rules[$key] = $f->is_required ? ['accepted'] : ['nullable', 'boolean']; break;
-                case 'file': $rules[$key] = [...($f->is_required ? [] : ['nullable']), 'file', 'max:5120', 'mimes:pdf,jpg,jpeg,png,doc,docx']; break;
+                case 'checkbox': $rules[$key] = $f->is_required ? ['accepted'] : ['nullable', 'boolean'];
+                    break;
+                case 'file': $rules[$key] = [...($f->is_required ? [] : ['nullable']), 'file', 'max:'.app(PlatformSettings::class)->uploadLimitKb(), 'mimes:pdf,jpg,jpeg,png,doc,docx'];
+                    break;
             }
         }
 
@@ -72,7 +79,7 @@ class CustomFieldService
         $have = $this->valueQuery($profile)->whereIn('custom_field_id', $fields->where('type', 'file')->pluck('id'))->pluck('value_text', 'custom_field_id');
         foreach ($fields->where('type', 'file') as $f) {
             if (! empty($have[$f->id])) {
-                $rules["cf.{$f->id}"] = ['nullable', 'file', 'max:5120', 'mimes:pdf,jpg,jpeg,png,doc,docx'];
+                $rules["cf.{$f->id}"] = ['nullable', 'file', 'max:'.app(PlatformSettings::class)->uploadLimitKb(), 'mimes:pdf,jpg,jpeg,png,doc,docx'];
             }
         }
 
@@ -93,10 +100,14 @@ class CustomFieldService
                 'value_text' => null, 'value_number' => null, 'value_date' => null, 'value_json' => null,
             ];
             switch ($f->type) {
-                case 'number': $row['value_number'] = ($raw === null || $raw === '') ? null : $raw; break;
-                case 'date': $row['value_date'] = ($raw === null || $raw === '') ? null : $raw; break;
-                case 'multiselect': $row['value_json'] = array_values((array) $raw) ?: null; break;
-                case 'checkbox': $row['value_text'] = $request->boolean("cf.{$f->id}") ? '1' : '0'; break;
+                case 'number': $row['value_number'] = ($raw === null || $raw === '') ? null : $raw;
+                    break;
+                case 'date': $row['value_date'] = ($raw === null || $raw === '') ? null : $raw;
+                    break;
+                case 'multiselect': $row['value_json'] = array_values((array) $raw) ?: null;
+                    break;
+                case 'checkbox': $row['value_text'] = $request->boolean("cf.{$f->id}") ? '1' : '0';
+                    break;
                 case 'file':
                     $file = $request->file("cf.{$f->id}");
                     if (! $file) {

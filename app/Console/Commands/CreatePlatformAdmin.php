@@ -35,9 +35,10 @@ class CreatePlatformAdmin extends Command
             $user = new User(['name' => $name, 'email' => $email, 'password' => $password]);
         }
         $user->is_platform_admin = true;
+        $user->platform_role = 'owner';
         $user->status = 'active';
         $user->save();
-        $this->info("{$user->email} is now a platform administrator.");
+        $this->info("{$user->email} is now a platform owner.");
 
         return self::SUCCESS;
     }

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\AuditLog;
 use App\Models\StudentGuardian;
 use App\Services\GuardianLinker;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\MakesSchools;
@@ -71,7 +72,7 @@ class GuardiansTest extends TestCase
         } catch (ValidationException $e) {
             $this->assertStringContainsString('already linked', $e->errors()['guardian_id'][0]);
         }
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         \DB::table('student_guardians')->insert(['school_id' => $s->id, 'student_id' => $st->id, 'guardian_id' => $g->id, 'relationship' => 'Mother', 'created_at' => now(), 'updated_at' => now()]);
     }
 
@@ -114,7 +115,7 @@ class GuardiansTest extends TestCase
         [$b] = $this->makeSchool('Beta School');
         $stA = $this->makeStudent($a);
         $gB = $this->makeGuardian($b);
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         \DB::table('student_guardians')->insert(['school_id' => $a->id, 'student_id' => $stA->id, 'guardian_id' => $gB->id, 'relationship' => 'Father', 'created_at' => now(), 'updated_at' => now()]);
     }
 

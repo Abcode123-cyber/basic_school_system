@@ -2,17 +2,18 @@
 
 use App\Http\Controllers\AcademicsController;
 use App\Http\Controllers\AccessController;
+use App\Http\Controllers\AuditController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
-use App\Http\Controllers\AuditController;
 use App\Http\Controllers\CustomFieldController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImportController;
-use App\Http\Controllers\PlatformController;
+use App\Http\Controllers\Platform;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SchoolSupportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StaffRecordsController;
@@ -35,12 +36,71 @@ Route::middleware('auth')->group(function () {
     Route::get('/', HomeController::class)->name('home');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    /* ----- Platform administration (separate from school routes) ----- */
+    /* ----- Platform administration console (separate from school routes; every action has its own permission) ----- */
     Route::middleware('platform')->prefix('platform')->name('platform.')->group(function () {
-        Route::get('/schools', [PlatformController::class, 'index'])->name('schools.index');
-        Route::get('/schools/create', [PlatformController::class, 'create'])->name('schools.create');
-        Route::post('/schools', [PlatformController::class, 'store'])->name('schools.store');
-        Route::patch('/schools/{school}/status', [PlatformController::class, 'status'])->name('schools.status');
+        Route::get('/', fn () => redirect()->route('platform.dashboard'));
+        Route::get('/dashboard', Platform\DashboardController::class)->middleware('pcan:dashboard.view')->name('dashboard');
+
+        Route::prefix('schools')->name('schools.')->group(function () {
+            Route::get('/', [Platform\SchoolController::class, 'index'])->middleware('pcan:schools.view')->name('index');
+            Route::get('/export', [Platform\SchoolController::class, 'export'])->middleware('pcan:reports.export')->name('export');
+            Route::get('/create', [Platform\SchoolController::class, 'create'])->middleware('pcan:schools.create')->name('create');
+            Route::post('/', [Platform\SchoolController::class, 'store'])->middleware('pcan:schools.create')->name('store');
+            Route::get('/{id}', [Platform\SchoolController::class, 'show'])->middleware('pcan:schools.view')->whereNumber('id')->name('show');
+            Route::get('/{id}/edit', [Platform\SchoolController::class, 'edit'])->middleware('pcan:schools.edit')->whereNumber('id')->name('edit');
+            Route::put('/{id}', [Platform\SchoolController::class, 'update'])->middleware('pcan:schools.edit')->whereNumber('id')->name('update');
+            Route::post('/{id}/lifecycle', [Platform\SchoolController::class, 'lifecycle'])->middleware('pcan:schools.view')->whereNumber('id')->name('lifecycle');
+            Route::post('/{id}/retry-invitation', [Platform\SchoolController::class, 'retryInvitation'])->middleware('pcan:members.manage')->whereNumber('id')->name('retry-invitation');
+            Route::post('/{id}/support-session', [Platform\SupportAccessController::class, 'store'])->middleware('pcan:support.access')->whereNumber('id')->name('support-session');
+
+            Route::middleware('pcan:members.manage')->group(function () {
+                Route::post('/{id}/members', [Platform\SchoolMemberController::class, 'invite'])->whereNumber('id')->name('members.invite');
+                Route::post('/{id}/members/{mid}/resend', [Platform\SchoolMemberController::class, 'resend'])->whereNumber(['id', 'mid'])->name('members.resend');
+                Route::patch('/{id}/members/{mid}/toggle', [Platform\SchoolMemberController::class, 'toggle'])->whereNumber(['id', 'mid'])->name('members.toggle');
+                Route::delete('/{id}/members/{mid}', [Platform\SchoolMemberController::class, 'remove'])->whereNumber(['id', 'mid'])->name('members.remove');
+                Route::put('/{id}/members/{mid}/roles', [Platform\SchoolMemberController::class, 'roles'])->whereNumber(['id', 'mid'])->name('members.roles');
+                Route::post('/{id}/members/{mid}/primary', [Platform\SchoolMemberController::class, 'primary'])->whereNumber(['id', 'mid'])->name('members.primary');
+            });
+            Route::post('/{id}/members/{mid}/recover', [Platform\SchoolMemberController::class, 'recover'])->middleware('pcan:recovery.perform')->whereNumber(['id', 'mid'])->name('members.recover');
+        });
+        Route::delete('/support-sessions/{grantId}', [Platform\SupportAccessController::class, 'revoke'])->middleware('pcan:support.access')->whereNumber('grantId')->name('support-session.revoke');
+
+        Route::get('/usage', [Platform\UsageController::class, 'index'])->middleware('pcan:reports.view')->name('usage');
+        Route::get('/usage/export', [Platform\UsageController::class, 'export'])->middleware('pcan:reports.export')->name('usage.export');
+
+        Route::get('/audit', [Platform\AuditController::class, 'index'])->middleware('pcan:audit.view')->name('audit');
+        Route::get('/audit/export', [Platform\AuditController::class, 'export'])->middleware('pcan:reports.export')->name('audit.export');
+
+        Route::get('/settings', [Platform\SettingsController::class, 'edit'])->middleware('pcan:settings.manage')->name('settings');
+        Route::put('/settings', [Platform\SettingsController::class, 'update'])->middleware('pcan:settings.manage')->name('settings.update');
+
+        Route::middleware('pcan:announcements.manage')->prefix('announcements')->name('announcements.')->group(function () {
+            Route::get('/', [Platform\AnnouncementController::class, 'index'])->name('index');
+            Route::get('/create', [Platform\AnnouncementController::class, 'create'])->name('create');
+            Route::post('/', [Platform\AnnouncementController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [Platform\AnnouncementController::class, 'edit'])->whereNumber('id')->name('edit');
+            Route::put('/{id}', [Platform\AnnouncementController::class, 'update'])->whereNumber('id')->name('update');
+            Route::post('/{id}/publish', [Platform\AnnouncementController::class, 'publish'])->whereNumber('id')->name('publish');
+            Route::post('/{id}/archive', [Platform\AnnouncementController::class, 'archive'])->whereNumber('id')->name('archive');
+        });
+
+        Route::middleware('pcan:support.manage')->prefix('support')->name('support.')->group(function () {
+            Route::get('/', [Platform\SupportController::class, 'index'])->name('index');
+            Route::get('/{id}', [Platform\SupportController::class, 'show'])->whereNumber('id')->name('show');
+            Route::post('/{id}/reply', [Platform\SupportController::class, 'reply'])->whereNumber('id')->name('reply');
+            Route::put('/{id}', [Platform\SupportController::class, 'update'])->whereNumber('id')->name('update');
+        });
+
+        Route::middleware('pcan:platform_users.manage')->prefix('users')->name('users.')->group(function () {
+            Route::get('/', [Platform\PlatformUserController::class, 'index'])->name('index');
+            Route::post('/', [Platform\PlatformUserController::class, 'store'])->name('store');
+            Route::put('/{id}', [Platform\PlatformUserController::class, 'update'])->whereNumber('id')->name('update');
+            Route::delete('/{id}', [Platform\PlatformUserController::class, 'revoke'])->whereNumber('id')->name('revoke');
+            Route::post('/{id}/access-link', [Platform\PlatformUserController::class, 'sendLink'])->whereNumber('id')->name('link');
+        });
+
+        Route::get('/health', [Platform\HealthController::class, 'index'])->middleware('pcan:health.view')->name('health');
+        Route::post('/health/backups', [Platform\HealthController::class, 'recordBackup'])->middleware('pcan:backups.record')->name('health.backups');
     });
 
     /* ----- School workspace: every route here resolves the tenant and checks active membership ----- */
@@ -161,6 +221,13 @@ Route::middleware('auth')->group(function () {
             Route::get('/{id}/errors', [ImportController::class, 'errors'])->whereNumber('id')->name('errors');
             Route::delete('/{id}', [ImportController::class, 'cancel'])->whereNumber('id')->name('cancel');
         });
+
+        /* Help / support requests: any active member can ask; no extra permission needed */
+        Route::get('/help', [SchoolSupportController::class, 'index'])->name('help.index');
+        Route::get('/help/new', [SchoolSupportController::class, 'create'])->name('help.create');
+        Route::post('/help', [SchoolSupportController::class, 'store'])->name('help.store');
+        Route::get('/help/{id}', [SchoolSupportController::class, 'show'])->whereNumber('id')->name('help.show');
+        Route::post('/help/{id}/reply', [SchoolSupportController::class, 'reply'])->whereNumber('id')->name('help.reply');
 
         /* Exports & reports */
         Route::get('/export/students', [ExportController::class, 'students'])->middleware('can:students.export')->name('export.students');

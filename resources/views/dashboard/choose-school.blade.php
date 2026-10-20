@@ -12,6 +12,6 @@
 @empty
   <x-empty icon="building" title="No school access yet" text="Your account is not linked to an active school. Ask your school administrator to add you."/>
 @endforelse
-@if(auth()->user()->is_platform_admin)<p class="small"><a href="{{ route('platform.schools.index') }}">Open platform administration</a></p>@endif
+@if(auth()->user()->isPlatformStaff())<p class="small"><a href="{{ route('platform.dashboard') }}">Open platform administration</a></p>@endif
 <form method="POST" action="{{ route('logout') }}" class="mt-2">@csrf<button class="btn btn-secondary" style="width:100%" data-no-loading>Sign out</button></form>
 @endsection

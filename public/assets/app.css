@@ -93,7 +93,7 @@ a:hover { text-decoration: underline; }
 .stat { padding: 18px 20px; display: flex; gap: 14px; align-items: center; }
 .stat-icon { width: 42px; height: 42px; border-radius: 10px; background: var(--brand-100); color: var(--brand-700); display: grid; place-items: center; flex: none; }
 .stat-value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; } .stat-label { color: var(--muted); font-size: .85rem; }
-.list-plain { list-style: none; margin: 0; padding: 0; } .list-plain li { padding: 11px 0; border-bottom: 1px solid var(--line); } .list-plain li:last-child { border-bottom: 0; }
+.list-plain { list-style: none; margin: 0; padding: 0; } .list-plain li { padding: 11px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; } .list-plain li:last-child { border-bottom: 0; }
 .dl { display: grid; grid-template-columns: minmax(120px, 190px) 1fr; gap: 10px 16px; margin: 0; }
 .dl dt { color: var(--muted); font-size: .88rem; } .dl dd { margin: 0; word-break: break-word; }
 

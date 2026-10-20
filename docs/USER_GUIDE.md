@@ -37,3 +37,9 @@ Classes, arms, subjects, custom fields and members are *deactivated*, not delete
 
 ## If something looks wrong
 The **Audit log** shows who did what and when. For access problems check **Users & roles** (is the person active, do their roles include the permission?).
+
+## For platform operators
+See `docs/PLATFORM_CONSOLE.md`. Quick tasks: **Add school** (invitation emailed, no password shown) · **School directory → school → Administrators & access** to invite, replace or recover an administrator · **Lifecycle buttons** to activate, suspend, archive or restore (reason + your password) · **Support session** to look at a school read-only for a stated purpose · **Audit log** to see who did what · **Health & backups** to record each backup you take.
+
+## Help & support (school users)
+Every school user has **Help & support** in the sidebar to ask the platform team a question. Replies appear in the same thread; internal staff notes are never shown to the school.

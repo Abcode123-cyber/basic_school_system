@@ -18,6 +18,13 @@ class ImportBatch extends Model
         return ['completed_at' => 'datetime'];
     }
 
-    public function errors(): HasMany { return $this->hasMany(ImportError::class); }
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
+    public function errors(): HasMany
+    {
+        return $this->hasMany(ImportError::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

@@ -7,6 +7,7 @@ use App\Models\SchoolMembership;
 use App\Models\User;
 use App\Services\SchoolProvisioner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\Support\MakesSchools;
 use Tests\TestCase;
 
@@ -144,7 +145,7 @@ class TenancyAccessTest extends TestCase
     {
         [$school, $admin] = $this->makeSchool();
         $this->actingAs($admin)->get('/platform/schools')->assertForbidden();
-        $this->actingAs($admin)->post('/platform/schools', ['name' => 'X', 'admin_name' => 'Y', 'admin_email' => 'y@example.test', 'admin_password' => 'Password12345'])->assertForbidden();
+        $this->actingAs($admin)->post('/platform/schools', ['name' => 'X', 'admin_name' => 'Y', 'admin_email' => 'y@example.test'])->assertForbidden();
         $this->actingAs($admin)->post($this->url($school, 'access/members'), ['email' => 'z@example.test', 'name' => 'Z', 'password' => 'Password12345', 'roles' => [1], 'is_platform_admin' => 1]);
         $this->assertFalse((bool) $admin->fresh()->is_platform_admin);
         $this->assertFalse(User::where('is_platform_admin', true)->exists());
@@ -153,11 +154,11 @@ class TenancyAccessTest extends TestCase
     public function test_platform_admin_can_create_a_school_but_has_no_automatic_access_to_school_data(): void
     {
         $platform = $this->makeUser();
-        $platform->forceFill(['is_platform_admin' => true])->save();
+        $platform->forceFill(['is_platform_admin' => true, 'platform_role' => 'owner'])->save();
 
-        $this->actingAs($platform)->post('/platform/schools', [
-            'name' => 'Gamma Academy', 'admin_name' => 'Gina', 'admin_email' => 'gina@example.test', 'admin_password' => 'Password12345',
-        ])->assertRedirect('/platform/schools');
+        $this->actingAs($platform->fresh())->post('/platform/schools', [
+            'submission_id' => (string) Str::uuid(), 'name' => 'Gamma Academy', 'school_type' => 'primary', 'admin_name' => 'Gina', 'admin_email' => 'gina@example.test', 'activate_now' => 1,
+        ])->assertRedirect();
         $this->assertDatabaseHas('schools', ['slug' => 'gamma-academy']);
         $this->assertDatabaseHas('roles', ['key' => 'administrator']);
 
